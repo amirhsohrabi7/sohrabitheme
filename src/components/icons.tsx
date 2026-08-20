@@ -97,9 +97,6 @@ export const IconBox = (p: P) => (
 export const IconCard = (p: P) => (
   <S {...p}><rect x="3.5" y="6" width="17" height="13" rx="2.5" /><path d="M3.5 10.5h17M7 15.5h4" /></S>
 );
-export const IconDownload = (p: P) => (
-  <S {...p}><path d="M12 4v10m0 0 4-4m-4 4-4-4" /><path d="M4 15.5v2A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-2" /></S>
-);
 export const IconWallet = (p: P) => (
   <S {...p}><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" /><path d="M20 10h-4.5a2 2 0 0 0 0 4H20" /></S>
 );

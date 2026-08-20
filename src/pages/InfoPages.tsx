@@ -3,7 +3,6 @@ import { HERO_IMAGE } from "../data/catalog";
 import { useToast } from "../lib/store";
 import { IconClock, IconMail, IconPhone, IconPin, IconSend } from "../components/icons";
 import { Button, SectionHead } from "../components/ui";
-import { ThemePackageCard } from "../components/DownloadTheme";
 
 /* ─── About ────────────────────────────────────────────────────────── */
 export const AboutPage = () => (
@@ -59,9 +58,6 @@ export const AboutPage = () => (
       ))}
     </div>
 
-    <div className="mt-12">
-      <ThemePackageCard />
-    </div>
   </div>
 );
 
