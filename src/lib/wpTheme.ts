@@ -384,6 +384,170 @@ get_header();
 <?php get_footer(); ?>
 `;
 
+const indexPhp = `<?php
+/**
+ * قالب پایه (index.php) — fallback نهایی تم و صفحهٔ فهرست نوشته‌ها
+ *
+ * اگر برای یک نوع محتوا قالب اختصاصی‌تری وجود نداشته باشد، وردپرس
+ * به این فایل برمی‌گردد؛ بنابراین هم نمایش تکیِ نوشته و هم فهرستِ
+ * نوشته‌ها/بایگانی‌ها را پوشش می‌دهد.
+ *
+ * @package Sohrabi_Spice
+ */
+
+get_header();
+?>
+
+<main id="primary" class="site-main">
+
+<?php if ( is_singular( 'post' ) ) : ?>
+
+	<?php
+	while ( have_posts() ) :
+		the_post();
+		?>
+		<article id="post-<?php the_ID(); ?>" <?php post_class( 'post-single container-content' ); ?>>
+			<header class="post-single__head">
+				<p class="post-meta">
+					<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
+					<?php
+					$categories = get_the_category();
+					if ( ! empty( $categories ) ) :
+						printf(
+							' &middot; <a href="%1$s">%2$s</a>',
+							esc_url( get_category_link( $categories[0]->term_id ) ),
+							esc_html( $categories[0]->name )
+						);
+					endif;
+					?>
+				</p>
+				<h1 class="post-single__title"><?php the_title(); ?></h1>
+			</header>
+
+			<?php if ( has_post_thumbnail() ) : ?>
+				<div class="post-single__media">
+					<?php the_post_thumbnail( 'large' ); ?>
+				</div>
+			<?php endif; ?>
+
+			<div class="entry-content">
+				<?php
+				the_content();
+
+				wp_link_pages(
+					array(
+						'before' => '<nav class="page-links" aria-label="' . esc_attr__( 'صفحه‌های نوشته', 'sohrabi-spice' ) . '">',
+						'after'  => '</nav>',
+					)
+				);
+				?>
+			</div>
+
+			<?php
+			$tags = get_the_tag_list( '', ', ' );
+			if ( $tags ) :
+				?>
+				<footer class="post-single__tags">
+					<span><?php esc_html_e( 'برچسب‌ها:', 'sohrabi-spice' ); ?></span> <?php echo wp_kses_post( $tags ); ?>
+				</footer>
+			<?php endif; ?>
+		</article>
+
+		<?php
+		if ( comments_open() || get_comments_number() ) :
+			comments_template();
+		endif;
+	endwhile;
+	?>
+
+<?php else : ?>
+
+	<div class="container-content">
+		<header class="page-head">
+			<?php if ( is_home() && ! is_front_page() ) : ?>
+				<h1 class="page-title"><?php esc_html_e( 'مجلهٔ طعم', 'sohrabi-spice' ); ?></h1>
+				<p class="page-desc"><?php esc_html_e( 'دانش ادویه، روایت آشپزخانه و داستان‌های پشت قفسه‌ها — مستقیم از راستهٔ عطارها.', 'sohrabi-spice' ); ?></p>
+			<?php else : ?>
+				<?php
+				the_archive_title( '<h1 class="page-title">', '</h1>' );
+				the_archive_description( '<div class="page-desc">', '</div>' );
+				?>
+			<?php endif; ?>
+		</header>
+
+		<?php if ( have_posts() ) : ?>
+
+			<div class="post-grid">
+				<?php
+				while ( have_posts() ) :
+					the_post();
+					?>
+					<article id="post-<?php the_ID(); ?>" <?php post_class( 'post-card' ); ?>>
+						<?php if ( has_post_thumbnail() ) : ?>
+							<a class="post-card__media" href="<?php the_permalink(); ?>" aria-hidden="true" tabindex="-1">
+								<?php the_post_thumbnail( 'medium_large', array( 'loading' => 'lazy' ) ); ?>
+							</a>
+						<?php endif; ?>
+
+						<div class="post-card__body">
+							<p class="post-meta">
+								<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
+								<?php
+								$cats = get_the_category();
+								if ( ! empty( $cats ) ) :
+									printf( ' &middot; %s', esc_html( $cats[0]->name ) );
+								endif;
+								?>
+							</p>
+							<h2 class="post-card__title">
+								<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+							</h2>
+							<p class="post-card__excerpt">
+								<?php echo esc_html( wp_trim_words( get_the_excerpt(), 24, '&hellip;' ) ); ?>
+							</p>
+							<a class="post-card__more" href="<?php the_permalink(); ?>">
+								<?php esc_html_e( 'ادامهٔ مطلب', 'sohrabi-spice' ); ?>
+								<span aria-hidden="true">&larr;</span>
+							</a>
+						</div>
+					</article>
+					<?php
+				endwhile;
+				?>
+			</div>
+
+			<nav class="pagination" aria-label="<?php esc_attr_e( 'صفحه‌بندی نوشته‌ها', 'sohrabi-spice' ); ?>">
+				<?php
+				the_posts_pagination(
+					array(
+						'mid_size'  => 2,
+						'prev_text' => __( 'قبلی', 'sohrabi-spice' ),
+						'next_text' => __( 'بعدی', 'sohrabi-spice' ),
+					)
+				);
+				?>
+			</nav>
+
+		<?php else : ?>
+
+			<div class="empty-state">
+				<p class="empty-state__title"><?php esc_html_e( 'هنوز نوشته‌ای منتشر نشده', 'sohrabi-spice' ); ?></p>
+				<p class="empty-state__desc"><?php esc_html_e( 'به‌زودی راهنماهای ادویه و داستان‌های آشپزخانه اینجا منتشر می‌شوند. تا آن زمان، سری به فروشگاه بزنید.', 'sohrabi-spice' ); ?></p>
+				<a class="btn btn--primary" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">
+					<?php esc_html_e( 'مشاهدهٔ محصولات', 'sohrabi-spice' ); ?>
+				</a>
+			</div>
+
+		<?php endif; ?>
+	</div>
+
+<?php endif; ?>
+
+</main>
+
+<?php get_footer(); ?>
+`;
+
 const archiveProductPhp = `<?php
 /**
  * WooCommerce product archive (shop / category / search).
@@ -737,6 +901,112 @@ body.sohrabi-transaction .site-main { padding-block: var(--sp-7); }
 .checkout-page .woocommerce { max-width: var(--container-form); margin-inline: auto; }
 
 /* ---- Motion ------------------------------------------------------------ */
+/* ------------------------------------------------------------------
+   10. Blog & Editorial — index.php
+   ------------------------------------------------------------------ */
+.page-head { margin-block: var(--sp-16) var(--sp-12); max-width: 640px; }
+.page-title { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+.page-desc { margin-top: var(--sp-3); color: var(--color-text-secondary); line-height: 2; }
+
+.post-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: var(--sp-8);
+	margin-bottom: var(--sp-16);
+}
+
+.post-card {
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	overflow: hidden;
+	transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.post-card:hover { border-color: var(--color-accent); transform: translateY(-2px); }
+
+.post-card__media { display: block; aspect-ratio: 16 / 10; background: var(--color-surface-muted); }
+.post-card__media img { width: 100%; height: 100%; object-fit: cover; }
+
+.post-card__body { padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-3); }
+
+.post-meta { margin: 0; font-size: 0.78rem; color: var(--color-text-secondary); }
+.post-meta a { color: var(--color-accent); text-decoration: none; }
+.post-meta a:hover { text-decoration: underline; }
+
+.post-card__title { font-size: 1.15rem; }
+.post-card__title a { text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 0 1.5px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size 0.25s ease; }
+.post-card__title a:hover { background-size: 100% 1.5px; }
+
+.post-card__excerpt { margin: 0; font-size: 0.85rem; line-height: 1.95; color: var(--color-text-secondary); }
+
+.post-card__more {
+	margin-top: auto;
+	align-self: flex-start;
+	font-size: 0.82rem;
+	font-weight: 700;
+	color: var(--color-primary);
+	text-decoration: none;
+}
+.post-card__more:hover { color: var(--color-accent); }
+
+/* ── Single post ── */
+.post-single { padding-block: var(--sp-16); }
+.post-single__head { max-width: 680px; }
+.post-single__title { margin-top: var(--sp-3); font-size: clamp(1.9rem, 4vw, 2.8rem); }
+.post-single__media { margin-top: var(--sp-8); border-radius: var(--radius-lg); overflow: hidden; }
+.post-single__media img { width: 100%; height: auto; display: block; }
+
+.entry-content { margin-top: var(--sp-8); max-width: 680px; font-size: 1.02rem; line-height: 2.1; }
+.entry-content h2 { margin-block: var(--sp-12) var(--sp-4); font-size: 1.5rem; }
+.entry-content h3 { margin-block: var(--sp-8) var(--sp-3); font-size: 1.2rem; }
+.entry-content p { margin-block: var(--sp-4); }
+.entry-content a { color: var(--color-primary); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.entry-content img { border-radius: var(--radius-md); }
+.entry-content blockquote {
+	margin-block: var(--sp-8);
+	padding-inline-start: var(--sp-6);
+	border-inline-start: 3px solid var(--color-accent);
+	color: var(--color-text-secondary);
+	font-style: normal;
+}
+
+.post-single__tags { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid var(--color-border); font-size: 0.82rem; color: var(--color-text-secondary); }
+.post-single__tags a { color: var(--color-primary); text-decoration: none; }
+.post-single__tags a:hover { text-decoration: underline; }
+
+.page-links { margin-top: var(--sp-6); font-size: 0.85rem; display: flex; gap: var(--sp-2); }
+
+/* ── Pagination ── */
+.pagination .nav-links { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: center; }
+.pagination .page-numbers {
+	display: inline-grid;
+	place-items: center;
+	min-width: 40px;
+	height: 40px;
+	padding-inline: var(--sp-3);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface);
+	text-decoration: none;
+	font-size: 0.85rem;
+	transition: border-color 0.2s ease, color 0.2s ease;
+}
+.pagination .page-numbers:hover { border-color: var(--color-primary); }
+.pagination .page-numbers.current { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-surface); }
+
+/* ── Empty state ── */
+.empty-state {
+	margin-block: var(--sp-16);
+	padding: var(--sp-12) var(--sp-6);
+	text-align: center;
+	border: 1px dashed var(--color-border);
+	border-radius: var(--radius-lg);
+	background: var(--color-surface);
+}
+.empty-state__title { margin: 0; font-family: var(--font-display); font-size: 1.35rem; }
+.empty-state__desc { margin: var(--sp-3) auto 0; max-width: 420px; color: var(--color-text-secondary); font-size: 0.88rem; line-height: 2; }
+.empty-state .btn { margin-top: var(--sp-6); display: inline-flex; }
+
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after {
 		animation-duration: 0.01ms !important;
@@ -830,6 +1100,7 @@ const readmeMd = `# \u0642\u0627\u0644\u0628 \u00ab\u0627\u062f\u0648\u06cc\u064
 - \`theme.json\` \u2014 \u062a\u0648\u06a9\u0646\u200c\u0647\u0627\u06cc \u0631\u0646\u06af\u060c \u062a\u0627\u06cc\u067e\u0648\u06af\u0631\u0627\u0641\u06cc\u060c \u0641\u0627\u0635\u0644\u0647\u200c\u06af\u0630\u0627\u0631\u06cc
 - \`woocommerce/\` \u2014 \u0628\u0627\u0632\u0646\u0648\u06cc\u0633\u06cc archive\u060c single\u060c cart\u060c checkout
 - \`assets/css/theme.css\` \u2014 \u06a9\u0644 Design System (RTL-first)
+- index.php — قالب پایه و fallback نهایی وردپرس؛ صفحهٔ وبلاگ، بایگانی‌ها و نمایش تکی نوشته
 - \`assets/js/theme.js\` \u2014 Vanilla JS \u062d\u062f\u0627\u0642\u0644\u06cc (\u0628\u062f\u0648\u0646 jQuery)
 
 ## \u0627\u0635\u0648\u0644
@@ -846,6 +1117,7 @@ export const THEME_FILES: ThemeFile[] = [
   { path: "header.php", content: headerPhp },
   { path: "footer.php", content: footerPhp },
   { path: "front-page.php", content: frontPagePhp },
+  { path: "index.php", content: indexPhp },
   { path: "woocommerce/archive-product.php", content: archiveProductPhp },
   { path: "woocommerce/single-product.php", content: singleProductPhp },
   { path: "woocommerce/cart/cart.php", content: cartPhp },

@@ -95,7 +95,7 @@ export function ThemePackageCard() {
             ایزوله، theme.json، CSS کامل و راهنمای نصب فارسی — آمادهٔ بارگذاری در پیشخوان وردپرس.
           </p>
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-soft">
-            <li>• ۱۳ فایل قالب</li>
+            <li>• {String(THEME_FILES.length).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d])} فایل قالب</li>
             <li>• RTL-first</li>
             <li>• بدون وابستگی به jQuery</li>
             <li>• سازگار با WooCommerce</li>
