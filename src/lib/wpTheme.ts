@@ -96,10 +96,54 @@ function sohrabi_container( $type = 'shop' ) {
 	return 'max-width:' . intval( $width ) . 'px;margin-inline:auto;padding-inline:clamp(16px,4vw,32px);';
 }
 
+/* URL helpers - always safe, even when WooCommerce is not active. */
+function sohrabi_shop_url() {
+	return sohrabi_wc_active() ? wc_get_page_permalink( 'shop' ) : home_url( '/' );
+}
+
+function sohrabi_cart_url() {
+	return sohrabi_wc_active() ? wc_get_cart_url() : home_url( '/' );
+}
+
+function sohrabi_account_url() {
+	return sohrabi_wc_active() ? wc_get_page_permalink( 'myaccount' ) : wp_login_url();
+}
+
+/* ------------------------------------------------------------------ */
+/* 3b. Widget areas                                                    */
+/* ------------------------------------------------------------------ */
+function sohrabi_widgets_init() {
+	// Filter sidebar used by woocommerce/archive-product.php (dynamic_sidebar).
+	register_sidebar(
+		array(
+			'name'          => esc_html__( 'Shop Filters', 'sohrabi' ),
+			'id'            => 'shop-filters',
+			'description'   => esc_html__( 'Filter widgets shown in the product archive sidebar.', 'sohrabi' ),
+			'before_widget' => '<section id="%1$s" class="widget %2$s">',
+			'after_widget'  => '</section>',
+			'before_title'  => '<h2 class="widget-title">',
+			'after_title'   => '</h2>',
+		)
+	);
+}
+add_action( 'widgets_init', 'sohrabi_widgets_init' );
+
 /* ------------------------------------------------------------------ */
 /* 4. WooCommerce: transaction pages get the isolated layout           */
 /* ------------------------------------------------------------------ */
+/**
+ * True only when the WooCommerce plugin is active.
+ * Every WC() / wc_* / is_cart() call in the theme must be gated by this,
+ * otherwise deactivating WooCommerce fatals the whole site.
+ */
+function sohrabi_wc_active() {
+	return class_exists( 'WooCommerce' );
+}
+
 function sohrabi_is_transaction_page() {
+	if ( ! sohrabi_wc_active() ) {
+		return false;
+	}
 	return is_cart() || is_checkout() || is_checkout_pay_page() || is_order_received_page();
 }
 
@@ -116,7 +160,11 @@ add_action( 'template_redirect', 'sohrabi_transaction_layout' );
 
 // AJAX add-to-cart fragments: header cart count.
 function sohrabi_cart_fragments( $fragments ) {
-	$count = WC()->cart ? WC()->cart->get_cart_contents_count() : 0;
+	if ( ! sohrabi_wc_active() || ! WC()->cart ) {
+		return $fragments;
+	}
+
+	$count = WC()->cart->get_cart_contents_count();
 
 	$fragments['.sohrabi-cart-count'] = sprintf(
 		'<span class="sohrabi-cart-count"%s>%s</span>',
@@ -262,13 +310,14 @@ const headerPhp = `<?php
 
 			<div class="header-actions">
 				<?php get_template_part( 'template-parts/search', 'trigger' ); ?>
-				<a class="icon-btn" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>" aria-label="<?php esc_attr_e( 'Account', 'sohrabi' ); ?>">
+				<a class="icon-btn" href="<?php echo esc_url( sohrabi_account_url() ); ?>" aria-label="<?php esc_attr_e( 'Account', 'sohrabi' ); ?>">
 					<?php get_template_part( 'template-parts/icons/icon', 'user' ); ?>
 				</a>
-				<a class="icon-btn" href="<?php echo esc_url( wc_get_cart_url() ); ?>" aria-label="<?php esc_attr_e( 'Cart', 'sohrabi' ); ?>">
+				<a class="icon-btn" href="<?php echo esc_url( sohrabi_cart_url() ); ?>" aria-label="<?php esc_attr_e( 'Cart', 'sohrabi' ); ?>">
 					<?php get_template_part( 'template-parts/icons/icon', 'cart' ); ?>
-					<span class="sohrabi-cart-count"<?php echo ( WC()->cart && WC()->cart->get_cart_contents_count() ) ? '' : ' hidden'; ?>>
-						<?php echo esc_html( WC()->cart ? WC()->cart->get_cart_contents_count() : 0 ); ?>
+					<?php $sohrabi_cart_count = ( sohrabi_wc_active() && WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0; ?>
+					<span class="sohrabi-cart-count"<?php echo $sohrabi_cart_count ? '' : ' hidden'; ?>>
+						<?php echo esc_html( $sohrabi_cart_count ); ?>
 					</span>
 				</a>
 			</div>
@@ -334,7 +383,7 @@ get_header();
 		<h1 class="display"><?php esc_html_e( 'The real taste of the spice bazaar, sealed fresh.', 'sohrabi' ); ?></h1>
 		<p class="lede"><?php esc_html_e( 'From Kashan saffron to Larestan sumac \u2014 ground the same week it ships.', 'sohrabi' ); ?></p>
 		<div class="hero__cta">
-			<a class="btn btn--primary" href="<?php echo esc_url( get_permalink( wc_get_page_id( 'shop' ) ) ); ?>">
+			<a class="btn btn--primary" href="<?php echo esc_url( sohrabi_shop_url() ); ?>">
 				<?php esc_html_e( 'Browse products', 'sohrabi' ); ?>
 			</a>
 			<a class="btn btn--ghost" href="<?php echo esc_url( home_url( '/about' ) ); ?>">
@@ -533,7 +582,7 @@ get_header();
 			<div class="empty-state">
 				<p class="empty-state__title"><?php esc_html_e( 'هنوز نوشته‌ای منتشر نشده', 'sohrabi-spice' ); ?></p>
 				<p class="empty-state__desc"><?php esc_html_e( 'به‌زودی راهنماهای ادویه و داستان‌های آشپزخانه اینجا منتشر می‌شوند. تا آن زمان، سری به فروشگاه بزنید.', 'sohrabi-spice' ); ?></p>
-				<a class="btn btn--primary" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">
+				<a class="btn btn--primary" href="<?php echo esc_url( sohrabi_shop_url() ); ?>">
 					<?php esc_html_e( 'مشاهدهٔ محصولات', 'sohrabi-spice' ); ?>
 				</a>
 			</div>
@@ -760,9 +809,12 @@ const themeCss = `/* ===========================================================
 	--container-checkout: 1040px;
 	--container-form:     760px;
 
-	/* Spacing scale */
+	/* Spacing scale (4px base) */
 	--sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
 	--sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px;
+	/* Large section spacing */
+	--sp-12: 128px;
+	--sp-16: 160px;
 
 	/* Radius (restrained) */
 	--radius-sm: 6px;
@@ -899,6 +951,173 @@ body.sohrabi-transaction .site-main { padding-block: var(--sp-7); }
 @media (max-width: 640px) { .cart-row { grid-template-columns: 64px 1fr auto; } }
 
 .checkout-page .woocommerce { max-width: var(--container-form); margin-inline: auto; }
+
+/* ---- Icons (single consistent stroke family) --------------------------- */
+.icon { width: 20px; height: 20px; flex: none; display: inline-block; vertical-align: middle; }
+.icon-btn .icon, .cart-row__remove .icon, .product-trust .icon { width: 18px; height: 18px; }
+
+/* Visually hidden but available to screen readers (WP standard class). */
+.screen-reader-text {
+	position: absolute !important;
+	width: 1px; height: 1px;
+	margin: -1px; padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* ---- Header: shopping environment --------------------------------------- */
+.site-header { background: var(--color-surface); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 40; }
+.shop-header, .tx-header { display: flex; align-items: center; gap: var(--sp-6); }
+.shop-header { padding-block: var(--sp-4); }
+
+.brand { display: inline-flex; align-items: center; gap: var(--sp-3); text-decoration: none; margin-inline-end: auto; }
+.brand__mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-surface); }
+.brand__mark .icon { width: 22px; height: 22px; }
+.brand__name { font-family: var(--font-display); font-size: 1.2rem; line-height: 1.2; color: var(--color-text); }
+
+.primary-nav ul { display: flex; align-items: center; gap: var(--sp-5); list-style: none; margin: 0; padding: 0; }
+.primary-nav a { text-decoration: none; font-size: 0.9375rem; font-weight: 500; color: var(--color-text-secondary); padding-block: var(--sp-2); border-bottom: 2px solid transparent; transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.primary-nav a:hover, .primary-nav .current-menu-item > a { color: var(--color-text); border-bottom-color: var(--color-accent); }
+
+.header-actions { display: flex; align-items: center; gap: var(--sp-2); margin-inline-start: auto; }
+.icon-btn {
+	position: relative;
+	display: inline-grid; place-items: center;
+	width: 44px; height: 44px;
+	border: 1px solid transparent; border-radius: var(--radius-md);
+	background: transparent; color: var(--color-text);
+	cursor: pointer; text-decoration: none;
+	transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.icon-btn:hover { background: var(--color-surface-muted); border-color: var(--color-border); }
+.sohrabi-cart-count {
+	position: absolute; top: 4px; inset-inline-end: 2px;
+	display: grid; place-items: center;
+	min-width: 17px; height: 17px; padding-inline: 4px;
+	border-radius: var(--radius-pill);
+	background: var(--color-accent); color: #fff;
+	font-size: 0.6875rem; font-weight: 700; line-height: 1;
+}
+.sohrabi-cart-count[hidden] { display: none; }
+
+/* ---- Header search (trigger + inline panel) ----------------------------- */
+.site-search { position: relative; }
+.search-panel {
+	position: absolute; top: calc(100% + var(--sp-2)); inset-inline-end: 0;
+	display: none; align-items: center; gap: var(--sp-2);
+	width: min(360px, 84vw);
+	padding: var(--sp-3);
+	background: var(--color-surface);
+	border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-md); z-index: 50;
+}
+.search-panel.is-open { display: flex; }
+.search-panel input[type="search"] { flex: 1; min-height: 42px; }
+.btn--sm { min-height: 42px; padding-inline: var(--sp-4); font-size: 0.875rem; }
+
+/* ---- Hero ---------------------------------------------------------------- */
+.hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: var(--sp-8); align-items: center; padding-block: var(--sp-9); }
+.hero__copy { max-width: 560px; }
+.eyebrow { margin: 0 0 var(--sp-3); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; color: var(--color-accent); }
+.display { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height: 1.3; margin: 0; color: var(--color-text); }
+.lede { margin: var(--sp-4) 0 0; font-size: 1.0625rem; line-height: 2; color: var(--color-text-secondary); }
+.hero__cta { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-6); }
+.hero__media { border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface-muted); }
+.hero__img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 3.4; display: block; }
+
+/* ---- Section title (shared) --------------------------------------------- */
+.section-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 var(--sp-6); color: var(--color-text); }
+
+/* ---- Categories ---------------------------------------------------------- */
+.categories { padding-block: var(--sp-7); }
+.cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-5); }
+.cat-card { display: block; text-align: center; text-decoration: none; border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.cat-card:hover { border-color: var(--color-accent); transform: translateY(-3px); }
+.cat-card__img { display: block; aspect-ratio: 1; overflow: hidden; background: var(--color-surface-muted); }
+.cat-card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s var(--ease); }
+.cat-card:hover .cat-card__img img { transform: scale(1.04); }
+.cat-card__name { display: block; padding: var(--sp-4); font-weight: 600; color: var(--color-text); }
+
+/* ---- Featured ------------------------------------------------------------ */
+.featured { padding-block: var(--sp-7); }
+
+/* ---- Footer ---------------------------------------------------------------- */
+.site-footer { margin-top: var(--sp-9); background: var(--color-primary); color: var(--color-surface); }
+.footer-inner { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-6); padding-block: var(--sp-8); }
+.footer-brand { max-width: 320px; }
+.footer-brand .brand__mark { background: rgba(255, 253, 247, 0.12); color: var(--color-surface); }
+.footer-brand .brand__name { color: var(--color-surface); }
+.footer-brand p { margin: var(--sp-4) 0 0; font-size: 0.875rem; line-height: 2; color: rgba(246, 241, 231, 0.75); }
+.footer-nav ul { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-6); list-style: none; margin: 0; padding: 0; }
+.footer-nav a { color: rgba(246, 241, 231, 0.85); text-decoration: none; font-size: 0.9375rem; transition: color var(--dur) var(--ease); }
+.footer-nav a:hover { color: var(--color-accent); }
+.footer-legal { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding-block: var(--sp-4); border-top: 1px solid rgba(246, 241, 231, 0.15); font-size: 0.8125rem; color: rgba(246, 241, 231, 0.65); }
+
+/* ---- Archive (shop / category / search) ----------------------------------- */
+.archive-wrap { padding-block: var(--sp-7); }
+.woocommerce-breadcrumb { margin-bottom: var(--sp-5); font-size: 0.8125rem; color: var(--color-text-secondary); }
+.woocommerce-breadcrumb a { color: var(--color-text-secondary); text-decoration: none; }
+.woocommerce-breadcrumb a:hover { color: var(--color-accent); }
+.archive-head { margin-bottom: var(--sp-6); max-width: 640px; }
+.archive-head h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); }
+.archive-head p { margin: var(--sp-3) 0 0; color: var(--color-text-secondary); }
+.archive-layout { display: grid; grid-template-columns: 250px 1fr; gap: var(--sp-7); align-items: start; }
+.archive-sidebar { position: sticky; top: 88px; }
+.archive-main { min-width: 0; }
+.widget { margin-bottom: var(--sp-6); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--color-border); }
+.widget:last-child { border-bottom: 0; }
+.widget-title { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; margin: 0 0 var(--sp-3); }
+.widget ul { list-style: none; margin: 0; padding: 0; }
+.widget li { margin-block: var(--sp-2); }
+.widget a { color: var(--color-text-secondary); text-decoration: none; font-size: 0.9375rem; }
+.widget a:hover { color: var(--color-accent); }
+
+/* ---- Single product ------------------------------------------------------- */
+.product-wrap { padding-block: var(--sp-7); }
+.product-layout { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-8); align-items: start; margin-top: var(--sp-5); }
+.product-gallery img { width: 100%; border-radius: var(--radius-lg); background: var(--color-surface-muted); }
+.product-info .price { display: block; margin-block: var(--sp-4); font-size: 1.35rem; }
+.product-trust { display: flex; flex-direction: column; gap: var(--sp-3); list-style: none; margin: var(--sp-6) 0 0; padding: var(--sp-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.product-trust li { display: flex; align-items: center; gap: var(--sp-3); font-size: 0.875rem; color: var(--color-text-secondary); }
+.product-trust .icon { color: var(--color-accent); }
+.product-tabs { margin-top: var(--sp-8); }
+.related { margin-top: var(--sp-9); }
+
+/* ---- Transaction page shell (cart / checkout) ------------------------------ */
+.tx-page { padding-block: var(--sp-6); }
+.tx-header__meta { display: flex; align-items: center; gap: var(--sp-5); }
+.tx-header__meta a { color: var(--color-text-secondary); font-size: 0.875rem; text-decoration: none; }
+.tx-header__meta a:hover { color: var(--color-accent); }
+.cart-items { min-width: 0; }
+.cart-summary { position: sticky; top: 88px; padding: var(--sp-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.cart-summary .secure-note { margin-top: var(--sp-4); }
+.cart-row__img { width: 72px; height: 72px; border-radius: var(--radius-md); overflow: hidden; background: var(--color-surface-muted); }
+.cart-row__img img { width: 100%; height: 100%; object-fit: cover; }
+.cart-row__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cart-row__body a { font-weight: 600; text-decoration: none; color: var(--color-text); }
+.cart-row__body a:hover { color: var(--color-accent); }
+.cart-row__variant { font-size: 0.75rem; color: var(--color-text-secondary); }
+.cart-row__unit { font-size: 0.8125rem; color: var(--color-text-secondary); }
+.cart-row__total { font-weight: 700; }
+.cart-row__remove { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.cart-row__remove:hover { background: var(--color-surface-muted); color: var(--color-error); }
+
+/* ---- Responsive ------------------------------------------------------------ */
+@media (max-width: 1024px) {
+	.cat-grid { grid-template-columns: repeat(3, 1fr); }
+	.archive-layout { grid-template-columns: 220px 1fr; }
+}
+@media (max-width: 880px) {
+	.hero { grid-template-columns: 1fr; }
+	.product-layout { grid-template-columns: 1fr; }
+	.archive-layout { grid-template-columns: 1fr; }
+	.archive-sidebar { position: static; }
+	.primary-nav { display: none; } /* Simplified on small screens; rely on footer nav + search */
+	.cat-grid { grid-template-columns: repeat(2, 1fr); }
+	.cart-summary { position: static; }
+}
 
 /* ---- Motion ------------------------------------------------------------ */
 /* ------------------------------------------------------------------
@@ -1078,6 +1297,26 @@ const themeJs = `/**
 	}
 	document.body.addEventListener("updated_checkout", wireValidation);
 	document.addEventListener("DOMContentLoaded", wireValidation);
+
+	/* 4. Header search trigger -> inline panel */
+	var searchTrigger = document.querySelector(".search-trigger");
+	var searchPanel = document.getElementById("sohrabi-search-panel");
+	if (searchTrigger && searchPanel) {
+		searchTrigger.addEventListener("click", function () {
+			var open = searchPanel.classList.toggle("is-open");
+			searchTrigger.setAttribute("aria-expanded", String(open));
+			if (open) {
+				var input = searchPanel.querySelector("input[type='search']");
+				if (input) input.focus();
+			}
+		});
+		document.addEventListener("click", function (e) {
+			if (!searchPanel.contains(e.target) && !searchTrigger.contains(e.target)) {
+				searchPanel.classList.remove("is-open");
+				searchTrigger.setAttribute("aria-expanded", "false");
+			}
+		});
+	}
 })();
 `;
 
@@ -1098,9 +1337,10 @@ const readmeMd = `# \u0642\u0627\u0644\u0628 \u00ab\u0627\u062f\u0648\u06cc\u064
 ## \u0633\u0627\u062e\u062a\u0627\u0631
 - \`functions.php\` \u2014 Setup\u060c enqueue\u060c \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc WooCommerce\u060c Container system
 - \`theme.json\` \u2014 \u062a\u0648\u06a9\u0646\u200c\u0647\u0627\u06cc \u0631\u0646\u06af\u060c \u062a\u0627\u06cc\u067e\u0648\u06af\u0631\u0627\u0641\u06cc\u060c \u0641\u0627\u0635\u0644\u0647\u200c\u06af\u0630\u0627\u0631\u06cc
+- \`template-parts/\` — logo، search-trigger و شش آیکون SVG هم‌وزن (shield، cart، user، truck، leaf، trash)
+- \`index.php\` — fallback نهایی وردپرس + صفحهٔ وبلاگ و بایگانی‌ها
 - \`woocommerce/\` \u2014 \u0628\u0627\u0632\u0646\u0648\u06cc\u0633\u06cc archive\u060c single\u060c cart\u060c checkout
 - \`assets/css/theme.css\` \u2014 \u06a9\u0644 Design System (RTL-first)
-- index.php — قالب پایه و fallback نهایی وردپرس؛ صفحهٔ وبلاگ، بایگانی‌ها و نمایش تکی نوشته
 - \`assets/js/theme.js\` \u2014 Vanilla JS \u062d\u062f\u0627\u0642\u0644\u06cc (\u0628\u062f\u0648\u0646 jQuery)
 
 ## \u0627\u0635\u0648\u0644
@@ -1108,6 +1348,138 @@ const readmeMd = `# \u0642\u0627\u0644\u0628 \u00ab\u0627\u062f\u0648\u06cc\u064
 - Business logic \u062f\u0631 Theme \u0646\u06cc\u0633\u062a\u061b \u0645\u0633\u0626\u0648\u0644 \u0627\u0641\u0632\u0648\u0646\u0647\u200c\u0647\u0627\u0633\u062a
 - Payment \u0641\u0642\u0637 \u0627\u0632 Gateway \u0627\u0633\u062a\u0627\u0646\u062f\u0627\u0631\u062f WooCommerce
 - \`prefers-reduced-motion\` \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0645\u06cc\u200c\u0634\u0648\u062f
+`;
+
+/* ------------------------------------------------------------------ */
+/* Template parts (referenced by get_template_part in header/footer/  */
+/* woocommerce templates).                                             */
+/* ------------------------------------------------------------------ */
+
+const logoPart = `<?php
+/**
+ * Brand logo / wordmark.
+ * Used in the header, footer and the isolated transaction header.
+ *
+ * @package Sohrabi
+ */
+?>
+<span class="brand__mark" aria-hidden="true">
+	<svg class="icon icon--mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M5 10h14l-1.2 8.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 10Z"/>
+		<path d="M8.5 10V8a3.5 3.5 0 0 1 7 0v2"/>
+		<path d="M9 14.5h6"/>
+	</svg>
+</span>
+<span class="brand__name"><?php esc_html_e( 'ادویه‌سرای سهرابی', 'sohrabi' ); ?></span>
+`;
+
+const searchTriggerPart = `<?php
+/**
+ * Header search trigger + inline product search panel.
+ * The panel toggles via assets/js/theme.js (progressive enhancement).
+ *
+ * @package Sohrabi
+ */
+?>
+<div class="site-search">
+	<button type="button" class="icon-btn search-trigger" aria-expanded="false" aria-controls="sohrabi-search-panel" aria-label="<?php esc_attr_e( 'Search', 'sohrabi' ); ?>">
+		<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<circle cx="11" cy="11" r="6"/>
+			<path d="m20 20-4.2-4.2"/>
+		</svg>
+	</button>
+	<form id="sohrabi-search-panel" class="search-panel" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+		<label class="screen-reader-text" for="sohrabi-search-input"><?php esc_html_e( 'Search products', 'sohrabi' ); ?></label>
+		<input id="sohrabi-search-input" type="search" name="s" placeholder="<?php esc_attr_e( 'Search spices…', 'sohrabi' ); ?>" autocomplete="off">
+		<?php if ( sohrabi_wc_active() ) : ?>
+			<input type="hidden" name="post_type" value="product">
+		<?php endif; ?>
+		<button type="submit" class="btn btn--primary btn--sm"><?php esc_html_e( 'Search', 'sohrabi' ); ?></button>
+	</form>
+</div>
+`;
+
+/* Shared SVG attributes for the inline icon set (single consistent stroke). */
+const iconShield = `<?php
+/**
+ * Inline icon: shield (trust / secure checkout).
+ *
+ * @package Sohrabi
+ */
+?>
+<svg class="icon icon--shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+	<path d="M12 3.5 19 6v5.2c0 4.6-3 7.7-7 9.3-4-1.6-7-4.7-7-9.3V6l7-2.5Z"/>
+	<path d="m9.2 11.8 2 2 3.6-3.9"/>
+</svg>
+`;
+
+const iconCart = `<?php
+/**
+ * Inline icon: cart / basket.
+ *
+ * @package Sohrabi
+ */
+?>
+<svg class="icon icon--cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+	<path d="M5 8h14l-1.4 10.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8L5 8Z"/>
+	<path d="M8.5 8V6.8a3.5 3.5 0 0 1 7 0V8"/>
+</svg>
+`;
+
+const iconUser = `<?php
+/**
+ * Inline icon: user / account.
+ *
+ * @package Sohrabi
+ */
+?>
+<svg class="icon icon--user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+	<circle cx="12" cy="8" r="3.5"/>
+	<path d="M5 19.5c1.2-3.4 3.8-5.2 7-5.2s5.8 1.8 7 5.2"/>
+</svg>
+`;
+
+const iconTruck = `<?php
+/**
+ * Inline icon: truck (shipping).
+ *
+ * @package Sohrabi
+ */
+?>
+<svg class="icon icon--truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+	<path d="M3 6.5h10V15H3z"/>
+	<path d="M13 9.5h4l3 3V15h-7z"/>
+	<circle cx="7" cy="17" r="1.7"/>
+	<circle cx="16.5" cy="17" r="1.7"/>
+</svg>
+`;
+
+const iconLeaf = `<?php
+/**
+ * Inline icon: leaf (natural / no additives).
+ *
+ * @package Sohrabi
+ */
+?>
+<svg class="icon icon--leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+	<path d="M5 19C5 10.5 11 5 19 5c0 8.5-5.5 14-14 14Z"/>
+	<path d="M5 19c3-5.5 7-9 10.5-10.5"/>
+</svg>
+`;
+
+const iconTrash = `<?php
+/**
+ * Inline icon: trash (remove from cart).
+ *
+ * @package Sohrabi
+ */
+?>
+<svg class="icon icon--trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+	<path d="M4.5 7h15"/>
+	<path d="M9.5 7V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7"/>
+	<path d="m6.5 7 .9 11.4A1.6 1.6 0 0 0 9 20h6a1.6 1.6 0 0 0 1.6-1.6L17.5 7"/>
+	<path d="M10 11v5.5M14 11v5.5"/>
+</svg>
 `;
 
 export const THEME_FILES: ThemeFile[] = [
@@ -1118,6 +1490,14 @@ export const THEME_FILES: ThemeFile[] = [
   { path: "footer.php", content: footerPhp },
   { path: "front-page.php", content: frontPagePhp },
   { path: "index.php", content: indexPhp },
+  { path: "template-parts/logo.php", content: logoPart },
+  { path: "template-parts/search-trigger.php", content: searchTriggerPart },
+  { path: "template-parts/icons/icon-shield.php", content: iconShield },
+  { path: "template-parts/icons/icon-cart.php", content: iconCart },
+  { path: "template-parts/icons/icon-user.php", content: iconUser },
+  { path: "template-parts/icons/icon-truck.php", content: iconTruck },
+  { path: "template-parts/icons/icon-leaf.php", content: iconLeaf },
+  { path: "template-parts/icons/icon-trash.php", content: iconTrash },
   { path: "woocommerce/archive-product.php", content: archiveProductPhp },
   { path: "woocommerce/single-product.php", content: singleProductPhp },
   { path: "woocommerce/cart/cart.php", content: cartPhp },
