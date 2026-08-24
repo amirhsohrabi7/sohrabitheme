@@ -100,6 +100,9 @@ export const IconCard = (p: P) => (
 export const IconWallet = (p: P) => (
   <S {...p}><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" /><path d="M20 10h-4.5a2 2 0 0 0 0 4H20" /></S>
 );
+export const IconDownload = (p: P) => (
+  <S {...p}><path d="M12 4v10m0 0 4-4m-4 4-4-4" /><path d="M4 15.5v2A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-2" /></S>
+);
 export const IconFlame = (p: P) => (
   <S {...p}><path d="M12 3.5c1 2.5 4.5 4.4 4.5 8.5a4.5 4.5 0 0 1-9 0c0-1.6.6-2.8 1.4-4 .3 1 .8 1.7 1.6 2.2C10.3 7.7 10.8 5.4 12 3.5Z" /><path d="M12 21v-2" /></S>
 );

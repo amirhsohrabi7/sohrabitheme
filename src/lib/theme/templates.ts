@@ -1,0 +1,540 @@
+/**
+ * قالب‌های تم — header، footer، index، 404، ووکامرس و template-parts
+ */
+
+export const headerPhp = `<?php
+/**
+ * هدر قالب — دو حالته:
+ *  - محیط Shopping  : نوار اطلاع‌رسانی + برند + منو + اکشن‌ها
+ *  - محیط Transaction (سبد/پرداخت) : هدر ایزوله، بدون ناوبری و تبلیغ
+ *
+ * @package Sohrabi
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+// آیا این صفحه باید ایزوله (تراکنش) نمایش داده شود؟
+$sohrabi_is_transaction = sohrabi_is_transaction_page() && get_theme_mod( 'sohrabi_isolate_transaction', true );
+?>
+<!doctype html>
+<html <?php language_attributes(); ?>>
+<head>
+	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="profile" href="https://gmpg.org/xfn/11">
+	<?php wp_head(); ?>
+</head>
+<body <?php body_class( $sohrabi_is_transaction ? 'sohrabi-transaction' : 'sohrabi-shopping' ); ?>>
+<?php wp_body_open(); ?>
+
+<a class="skip-link" href="#sohrabi-main"><?php esc_html_e( 'پرش به محتوای اصلی', 'sohrabi' ); ?></a>
+
+<header class="site-header" role="banner">
+	<?php
+	if ( $sohrabi_is_transaction ) {
+		get_template_part( 'template-parts/header/transaction', 'header' );
+	} else {
+		get_template_part( 'template-parts/header/site', 'header' );
+	}
+	?>
+</header>
+
+<main id="sohrabi-main" class="site-main">
+`;
+
+export const footerPhp = `<?php
+/**
+ * پانوشت قالب — در صفحات تراکنش (سبد/پرداخت) نمایش داده نمی‌شود.
+ *
+ * @package Sohrabi
+ */
+
+defined( 'ABSPATH' ) || exit;
+?>
+</main><!-- #sohrabi-main -->
+
+<?php if ( ! sohrabi_is_transaction_page() || ! get_theme_mod( 'sohrabi_isolate_transaction', true ) ) : ?>
+	<?php get_template_part( 'template-parts/footer/site', 'footer' ); ?>
+<?php endif; ?>
+
+<?php wp_footer(); ?>
+</body>
+</html>
+`;
+
+export const indexPhp = `<?php
+/**
+ * قالب پایه — fallback نهایی وردپرس.
+ *
+ * همهٔ برگه‌ها (تماس، سبد، پرداخت و …) از اینجا رد می‌شوند و محتوایشان
+ * با the_content() چاپ می‌شود؛ بنابراین شورت‌کدهای ووکامرس مانند
+ * [woocommerce_cart] و [woocommerce_checkout] که داخل برگه‌ها هستند،
+ * به‌درستی اجرا می‌شوند.
+ *
+ * @package Sohrabi
+ */
+
+get_header();
+
+// کانتینر مناسب: صفحات تراکنش باریک‌تر و متمرکزترند.
+$sohrabi_container = sohrabi_is_transaction_page() ? 'checkout' : 'content';
+?>
+
+<div class="<?php echo esc_attr( sohrabi_container_class( $sohrabi_container ) ); ?>">
+
+	<?php
+	if ( have_posts() ) :
+		while ( have_posts() ) :
+			the_post();
+			?>
+
+			<?php if ( is_singular() && ! is_front_page() ) : ?>
+				<header class="page-head">
+					<h1 class="tx-title"><?php the_title(); ?></h1>
+				</header>
+			<?php endif; ?>
+
+			<div class="entry-content">
+				<?php
+				the_content();
+
+				wp_link_pages(
+					array(
+						'before' => '<nav class="page-links" aria-label="' . esc_attr__( 'صفحه‌های نوشته', 'sohrabi' ) . '">',
+						'after'  => '</nav>',
+					)
+				);
+				?>
+			</div>
+
+			<?php
+		endwhile;
+
+		// ناوبری بین نوشته‌ها در فهرست‌ها.
+		if ( ! is_singular() ) :
+			the_posts_pagination(
+				array(
+					'mid_size'  => 2,
+					'prev_text' => esc_html__( 'قبلی', 'sohrabi' ),
+					'next_text' => esc_html__( 'بعدی', 'sohrabi' ),
+				)
+			);
+		endif;
+	else :
+		?>
+
+		<div class="empty-state">
+			<p class="empty-state__title"><?php esc_html_e( 'چیزی پیدا نشد', 'sohrabi' ); ?></p>
+			<p class="empty-state__desc"><?php esc_html_e( 'متأسفانه محتوایی مطابق درخواست شما وجود ندارد.', 'sohrabi' ); ?></p>
+			<a class="btn btn--primary" href="<?php echo esc_url( home_url( '/' ) ); ?>">
+				<?php esc_html_e( 'بازگشت به خانه', 'sohrabi' ); ?>
+			</a>
+		</div>
+
+	<?php endif; ?>
+
+</div>
+
+<?php get_footer(); ?>
+`;
+
+export const notFoundPhp = `<?php
+/**
+ * خطای ۴۰۴ — ساده، دوستانه و با مسیر بازگشت.
+ *
+ * @package Sohrabi
+ */
+
+get_header();
+?>
+
+<div class="<?php echo esc_attr( sohrabi_container_class( 'content' ) ); ?>">
+	<div class="empty-state">
+		<p class="empty-state__title"><?php esc_html_e( '۴۰۴ — این صفحه پیدا نشد', 'sohrabi' ); ?></p>
+		<p class="empty-state__desc">
+			<?php esc_html_e( 'انگار این ادویه هنوز به قفسه نرسیده! از مسیرهای زیر به فروشگاه برگردید.', 'sohrabi' ); ?>
+		</p>
+		<a class="btn btn--primary" href="<?php echo esc_url( sohrabi_shop_url() ); ?>">
+			<?php esc_html_e( 'مشاهدهٔ محصولات', 'sohrabi' ); ?>
+		</a>
+	</div>
+</div>
+
+<?php get_footer(); ?>
+`;
+
+export const archiveProductPhp = `<?php
+/**
+ * آرشیو محصول (فروشگاه / دسته / جستجو) — اسکلت تمیز.
+ *
+ * از حلقهٔ استاندارد ووکامرس استفاده می‌کند (شورت‌کد [products] برای
+ * بخش‌های سفارشی صفحه اصلی مناسب‌تر است، نه آرشیو).
+ * سایدبار فیلترها از ناحیهٔ ابزارک «فیلترهای فروشگاه» می‌آید.
+ *
+ * @package Sohrabi
+ */
+
+get_header();
+?>
+
+<div class="<?php echo esc_attr( sohrabi_container_class( 'shop' ) ); ?>">
+
+	<?php sohrabi_breadcrumb(); ?>
+
+	<header class="archive-head">
+		<h1><?php woocommerce_page_title(); ?></h1>
+		<?php echo wp_kses_post( term_description() ); ?>
+	</header>
+
+	<div class="archive-layout">
+
+		<?php if ( is_active_sidebar( 'shop-filters' ) ) : ?>
+			<aside class="archive-sidebar" aria-label="<?php esc_attr_e( 'فیلترها', 'sohrabi' ); ?>">
+				<?php dynamic_sidebar( 'shop-filters' ); ?>
+			</aside>
+		<?php endif; ?>
+
+		<div class="archive-main">
+			<?php
+			woocommerce_catalog_ordering();
+			woocommerce_result_count();
+
+			if ( woocommerce_product_loop() ) {
+
+				woocommerce_product_loop_start();
+
+				while ( have_posts() ) {
+					the_post();
+					wc_get_template_part( 'content', 'product' );
+				}
+
+				woocommerce_product_loop_end();
+
+				woocommerce_pagination();
+
+			} else {
+				wc_get_template( 'loop/no-products-found.php' );
+			}
+			?>
+		</div>
+
+	</div>
+</div>
+
+<?php get_footer(); ?>
+`;
+
+export const singleProductPhp = `<?php
+/**
+ * صفحهٔ محصول — سلسله‌مراتب: تصویر ← نام ← قیمت ← اقدام.
+ * از هوک‌های استاندارد ووکامرس استفاده می‌کند تا منطق (تنوع‌ها، قیمت،
+ * افزودن به سبد) دست‌نخورده بماند و فقط چیدمان از تم باشد.
+ *
+ * @package Sohrabi
+ */
+
+get_header();
+?>
+
+<div class="<?php echo esc_attr( sohrabi_container_class( 'product' ) ); ?>">
+
+	<?php sohrabi_breadcrumb(); ?>
+
+	<?php
+	while ( have_posts() ) :
+		the_post();
+		?>
+
+		<div class="product-layout">
+			<div class="product-gallery">
+				<?php
+				woocommerce_show_product_sale_flash();
+				woocommerce_show_product_images();
+				?>
+			</div>
+
+			<div class="product-info">
+				<?php
+				woocommerce_template_single_title();
+				woocommerce_template_single_rating();
+				woocommerce_template_single_price();
+				woocommerce_template_single_excerpt();
+				woocommerce_template_single_add_to_cart();
+				woocommerce_template_single_meta();
+				?>
+
+				<ul class="product-trust" aria-label="<?php esc_attr_e( 'تضمین‌های خرید', 'sohrabi' ); ?>">
+					<li><?php sohrabi_icon( 'truck' ); ?> <span><?php esc_html_e( 'ارسال سریع به سراسر کشور', 'sohrabi' ); ?></span></li>
+					<li><?php sohrabi_icon( 'leaf' ); ?> <span><?php esc_html_e( 'طبیعی، بدون افزودنی و رنگ', 'sohrabi' ); ?></span></li>
+					<li><?php sohrabi_icon( 'shield' ); ?> <span><?php esc_html_e( 'تضمین کیفیت و بازگشت وجه', 'sohrabi' ); ?></span></li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="product-tabs">
+			<?php woocommerce_output_product_data_tabs(); ?>
+		</div>
+
+		<div class="related">
+			<?php woocommerce_related_products(); ?>
+		</div>
+
+	<?php endwhile; ?>
+
+</div>
+
+<?php get_footer(); ?>
+`;
+
+export const siteHeaderPart = `<?php
+/**
+ * هدر محیط Shopping — نوار اطلاع‌رسانی + برند + منو + اکشن‌ها.
+ *
+ * @package Sohrabi
+ */
+
+defined( 'ABSPATH' ) || exit;
+?>
+
+<?php if ( get_theme_mod( 'sohrabi_show_announcement', true ) ) : ?>
+	<div class="announcement-bar">
+		<div class="<?php echo esc_attr( sohrabi_container_class( 'shop' ) ); ?>">
+			<?php echo esc_html( get_theme_mod( 'sohrabi_announcement_text', esc_html__( 'ارسال رایگان برای خرید بالای ۵۰۰ هزار تومان به سراسر کشور', 'sohrabi' ) ) ); ?>
+		</div>
+	</div>
+<?php endif; ?>
+
+<div class="shop-header <?php echo esc_attr( sohrabi_container_class( 'shop' ) ); ?>">
+
+	<?php sohrabi_logo(); ?>
+
+	<nav class="primary-nav" aria-label="<?php esc_attr_e( 'منوی اصلی', 'sohrabi' ); ?>">
+		<?php
+		wp_nav_menu(
+			array(
+				'theme_location' => 'primary',
+				'container'      => false,
+				'fallback_cb'    => false,
+			)
+		);
+		?>
+	</nav>
+
+	<div class="header-actions">
+
+		<button type="button" class="icon-btn" data-search-toggle aria-expanded="false" aria-label="<?php esc_attr_e( 'جستجو', 'sohrabi' ); ?>">
+			<?php sohrabi_icon( 'search' ); ?>
+		</button>
+
+		<a class="icon-btn" href="<?php echo esc_url( sohrabi_account_url() ); ?>" aria-label="<?php esc_attr_e( 'حساب کاربری', 'sohrabi' ); ?>">
+			<?php sohrabi_icon( 'user' ); ?>
+		</a>
+
+		<a class="icon-btn" href="<?php echo esc_url( sohrabi_cart_url() ); ?>" aria-label="<?php esc_attr_e( 'سبد خرید', 'sohrabi' ); ?>">
+			<?php sohrabi_icon( 'cart' ); ?>
+			<?php
+			$sohrabi_count = sohrabi_cart_count();
+			printf(
+				'<span class="cart-count"%s>%s</span>',
+				$sohrabi_count ? '' : ' hidden',
+				esc_html( $sohrabi_count )
+			);
+			?>
+		</a>
+
+	</div>
+</div>
+
+<?php /* پنل جستجو — در فاز جستجو تکمیل می‌شود */ ?>
+<div class="search-panel" data-search-panel hidden>
+	<div class="<?php echo esc_attr( sohrabi_container_class( 'shop' ) ); ?>">
+		<?php echo get_search_form( false ); ?>
+	</div>
+</div>
+`;
+
+export const transactionHeaderPart = `<?php
+/**
+ * هدر محیط Transaction — برند + اعتمادسازی + پشتیبانی.
+ * بدون منو و بدون هیچ عنصر حواس‌پرت‌کن.
+ *
+ * @package Sohrabi
+ */
+
+defined( 'ABSPATH' ) || exit;
+?>
+<div class="tx-header <?php echo esc_attr( sohrabi_container_class( 'checkout' ) ); ?>">
+
+	<?php sohrabi_logo(); ?>
+
+	<div class="tx-header__meta">
+		<span class="secure-note">
+			<?php sohrabi_icon( 'shield' ); ?>
+			<?php echo esc_html( get_theme_mod( 'sohrabi_secure_note', esc_html__( 'پرداخت امن از طریق درگاه‌های معتبر بانکی', 'sohrabi' ) ) ); ?>
+		</span>
+		<a href="<?php echo esc_url( get_theme_mod( 'sohrabi_support_link_url', '#/contact' ) ); ?>">
+			<?php echo esc_html( get_theme_mod( 'sohrabi_support_link_text', esc_html__( 'پشتیبانی و سوالات', 'sohrabi' ) ) ); ?>
+		</a>
+	</div>
+</div>
+`;
+
+export const siteFooterPart = `<?php
+/**
+ * پانوشت محیط Shopping — برند + ناوبری + تماس + نوار قانونی.
+ *
+ * @package Sohrabi
+ */
+
+defined( 'ABSPATH' ) || exit;
+?>
+<footer class="site-footer" role="contentinfo">
+
+	<div class="footer-inner <?php echo esc_attr( sohrabi_container_class( 'shop' ) ); ?>">
+
+		<div class="footer-brand">
+			<?php sohrabi_logo( true ); ?>
+			<p><?php echo esc_html( get_theme_mod( 'sohrabi_footer_about', esc_html__( 'از ۱۳۴۲ در بازار بزرگ تهران؛ سه نسل است که ادویهٔ تازهٔ آسیاب‌شده را به خانه‌ها می‌رسانیم.', 'sohrabi' ) ) ); ?></p>
+		</div>
+
+		<nav class="footer-nav" aria-label="<?php esc_attr_e( 'دسترسی سریع', 'sohrabi' ); ?>">
+			<h3><?php esc_html_e( 'دسترسی سریع', 'sohrabi' ); ?></h3>
+			<?php
+			wp_nav_menu(
+				array(
+					'theme_location' => 'footer',
+					'container'      => false,
+					'fallback_cb'    => 'sohrabi_footer_menu_fallback',
+				)
+			);
+			?>
+		</nav>
+
+		<?php if ( is_active_sidebar( 'footer-column' ) ) : ?>
+			<div class="footer-nav">
+				<?php dynamic_sidebar( 'footer-column' ); ?>
+			</div>
+		<?php endif; ?>
+
+		<div class="footer-nav">
+			<h3><?php esc_html_e( 'اعتماد شما', 'sohrabi' ); ?></h3>
+			<ul>
+				<li><?php sohrabi_icon( 'shield' ); ?> <?php esc_html_e( 'نماد اعتماد الکترونیکی', 'sohrabi' ); ?></li>
+				<li><?php sohrabi_icon( 'leaf' ); ?> <?php esc_html_e( 'محصولات طبیعی و تازه', 'sohrabi' ); ?></li>
+				<li><?php sohrabi_icon( 'truck' ); ?> <?php esc_html_e( 'ارسال به سراسر کشور', 'sohrabi' ); ?></li>
+			</ul>
+		</div>
+
+	</div>
+
+	<div class="footer-legal <?php echo esc_attr( sohrabi_container_class( 'shop' ) ); ?>">
+		<p>&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php echo esc_html( get_theme_mod( 'sohrabi_footer_copyright', esc_html__( 'ادویه‌سرای سهرابی — همهٔ حقوق محفوظ است.', 'sohrabi' ) ) ); ?></p>
+		<p><?php echo esc_html( get_theme_mod( 'sohrabi_footer_signoff', esc_html__( 'ساخته‌شده با وسواس، مثل خودِ ادویه‌ها.', 'sohrabi' ) ) ); ?></p>
+	</div>
+
+</footer>
+`;
+
+export const footerMenuFallbackPhp = `<?php
+/**
+ * این فایل تابع fallback منوی پانوشت را تعریف می‌کند.
+ * (در template-tags.php ثبت شده است — اینجا فقط برای شفافیت.)
+ *
+ * @package Sohrabi
+ */
+
+defined( 'ABSPATH' ) || exit;
+`;
+
+/** آیکون‌ها — هم‌وزن، stroke=2، مناسب RTL. */
+const iconWrap = (name: string, paths: string) => `<?php
+/**
+ * آیکون ${name}.
+ *
+ * @package Sohrabi
+ */
+?>
+<svg class="icon icon--${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+	${paths}
+</svg>
+`;
+
+export const iconMortar = iconWrap(
+	'mortar',
+	`<path d="M15 3l-4.2 7.3" />\n\t<path d="M4 11h16" />\n\t<path d="M5.5 11c.4 4.4 3.2 7.5 6.5 7.5s6.1-3.1 6.5-7.5" />\n\t<path d="M9 21.5h6" />`
+);
+export const iconSearch = iconWrap(
+	'search',
+	`<circle cx="11" cy="11" r="7" />\n\t<path d="M16.5 16.5L21 21" />`
+);
+export const iconCart = iconWrap(
+	'cart',
+	`<circle cx="9" cy="20" r="1.5" />\n\t<circle cx="17.5" cy="20" r="1.5" />\n\t<path d="M3 3.5h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6" />`
+);
+export const iconUser = iconWrap(
+	'user',
+	`<circle cx="12" cy="8" r="4" />\n\t<path d="M4.5 20c1.3-3.2 4.1-5 7.5-5s6.2 1.8 7.5 5" />`
+);
+export const iconShield = iconWrap(
+	'shield',
+	`<path d="M12 3l7 2.8v5.4c0 4.5-2.9 8.3-7 9.8-4.1-1.5-7-5.3-7-9.8V5.8L12 3z" />\n\t<path d="M9 11.8l2.2 2.2 3.8-4" />`
+);
+export const iconTruck = iconWrap(
+	'truck',
+	`<path d="M2 7h12v9H2z" />\n\t<path d="M14 10h4l3 3v3h-7" />\n\t<circle cx="7" cy="18" r="1.8" />\n\t<circle cx="17" cy="18" r="1.8" />`
+);
+export const iconLeaf = iconWrap(
+	'leaf',
+	`<path d="M5 19c0-8 5-13 14-14-.5 9-5.5 14-12 14" />\n\t<path d="M5 19c3-5 7-8 11-10" />`
+);
+export const iconTrash = iconWrap(
+	'trash',
+	`<path d="M4 7h16" />\n\t<path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7" />\n\t<path d="M6.5 7l1 12a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-12" />\n\t<path d="M10 11v6M14 11v6" />`
+);
+export const iconMenu = iconWrap(
+	'menu',
+	`<path d="M4 6h16M4 12h16M4 18h16" />`
+);
+export const iconClose = iconWrap(
+	'close',
+	`<path d="M6 6l12 12M18 6L6 18" />`
+);
+
+export const readmeMd = `# قالب «ادویه‌سرای سهرابی» — نسخهٔ وردپرس
+
+## این بسته چیست؟
+اسکلت (استخوان‌بندی) قالب اختصاصی فروشگاه — همان Design System وب‌اپلیکیشن،
+با کدنویسی استاندارد وردپرس و پنل تنظیمات در پیشخوان.
+
+## ساختار
+- \`functions.php\` — فقط بارگذاری ماژول‌های \`inc/\`
+- \`inc/theme-setup.php\` — پشتیبانی‌ها، منوها، سایدبارها، اندازهٔ تصاویر
+- \`inc/enqueue.php\` — فونت‌ها (Lalezar + Vazirmatn) و دارایی‌ها
+- \`inc/woocommerce.php\` — ایزوله‌سازی تراکنش، فرگمنت‌ها، تنظیمات فروشگاه
+- \`inc/customizer.php\` — **پنل تنظیمات**: نمایش ← سفارشی‌سازی ← ادویه‌سرای سهرابی
+- \`inc/template-tags.php\` — لوگو، آیکون، کانتینر، بردکرامب
+- \`template-parts/\` — هدر (دو حالته)، فوتر، آیکون‌ها
+- \`woocommerce/\` — قالب‌های آرشیو و محصول (هوک‌محور و تمیز)
+- \`assets/css/theme.css\` — کل Design System (RTL-first)
+
+## تنظیمات قالب
+در پیشخوان: **نمایش ← سفارشی‌سازی ← ادویه‌سرای سهرابی**
+شامل رنگ‌های برند، هدر و نوار اطلاع‌رسانی، فروشگاه، سبد و پرداخت، و پانوشت.
+
+## شورت‌کدهای ووکامرس
+- برگهٔ سبد خرید: \`[woocommerce_cart]\`
+- برگهٔ تسویه حساب: \`[woocommerce_checkout]\`
+- محصولات (صفحه اصلی): \`[products limit="8" columns="4"]\`
+
+این شورت‌کدها داخل برگه‌ها قرار می‌گیرند و توسط \`index.php\` (با \`the_content()\`)
+اجرا می‌شوند. **هرگز** شورت‌کد را داخل قالبی که خودش آن را فراخوانی می‌کند نگذارید (حلقهٔ بی‌پایان).
+
+## فازهای بعدی
+صفحه اصلی، تماس با ما، سبد خرید و پرداخت به‌صورت جداگانه ساخته می‌شوند.
+
+## اصول
+- همهٔ خروجی‌ها با \`esc_html\` / \`esc_url\` / \`esc_attr\` / \`wp_kses_post\`
+- Business logic در تم نیست؛ مسئولیت افزونه‌هاست
+- پرداخت فقط از درگاه استاندارد ووکامرس
+- \`prefers-reduced-motion\` پشتیبانی می‌شود
+`;

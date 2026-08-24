@@ -1,6 +1,7 @@
 import { CATEGORIES } from "../data/catalog";
 import { IconInstagram, IconMail, IconPhone, IconPin, IconSend, IconShield, IconLock, IconRefresh } from "./icons";
 import { Logo } from "./ui";
+import { DownloadThemeButton } from "./DownloadTheme";
 
 export const Footer = () => (
   <footer className="mt-24 bg-night text-cream">
@@ -79,8 +80,9 @@ export const Footer = () => (
     </div>
 
     <div className="border-t border-cream/10">
-      <div className="container-shop flex flex-col items-center justify-between gap-2 py-5 text-[0.7rem] text-cream/45 sm:flex-row">
+      <div className="container-shop flex flex-col items-center justify-between gap-4 py-5 text-[0.7rem] text-cream/45 sm:flex-row">
         <p>© ۱۴۰۴ ادویه‌سرای سهرابی — همهٔ حقوق محفوظ است.</p>
+        <DownloadThemeButton variant="footer" />
         <p>ساخته‌شده با وسواس، مثل خودِ ادویه‌ها.</p>
       </div>
     </div>
