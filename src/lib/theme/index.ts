@@ -2,7 +2,7 @@
  * مونتاژ قالب — همهٔ فایل‌های تم را در یک ساختار واحد جمع می‌کند.
  */
 
-import { themeCss, themeJs } from './assets';
+import { themeCss, fontsCss, themeJs } from './assets';
 import {
   styleCss,
   functionsPhp,
@@ -145,6 +145,7 @@ export const THEME_FILES: ThemeFile[] = [
 
   // دارایی‌ها
   { path: 'assets/css/theme.css', content: themeCss },
+  { path: 'assets/css/fonts.css', content: fontsCss },
   { path: 'assets/js/theme.js', content: themeJs },
 
   // مستندات
@@ -152,4 +153,22 @@ export const THEME_FILES: ThemeFile[] = [
 ];
 
 export const THEME_FOLDER = 'sohrabi-spice';
-export const ZIP_FILENAME = 'sohrabi-spice-v1.0.0.zip';
+export const ZIP_FILENAME = 'sohrabi-spice-v1.0.1.zip';
+
+/* ── دارایی‌های باینری که هنگام ساخت ZIP از شبکه واکشی و ضمیمه می‌شوند ──
+ * اگر واکشی ناموفق باشد، قالب به‌صورت خودکار به فال‌بک خودش برمی‌گردد:
+ * فونت ← Google Fonts ، تصویر Hero ← Placeholder گرافیکی. */
+export const BINARY_ASSETS = [
+  {
+    path: 'assets/fonts/vazirmatn.woff2',
+    url: 'https://cdn.jsdelivr.net/npm/@fontsource-variable/vazirmatn@5/files/vazirmatn-arabic-wght-normal.woff2',
+  },
+  {
+    path: 'assets/fonts/lalezar.woff2',
+    url: 'https://cdn.jsdelivr.net/npm/@fontsource/lalezar@5/files/lalezar-arabic-400-normal.woff2',
+  },
+  {
+    path: 'assets/images/hero-default.png',
+    url: 'https://image.qwenlm.ai/generated-images/5dfd597e-b64b-45ce-88d7-45024277a8fc/_result.png',
+  },
+];

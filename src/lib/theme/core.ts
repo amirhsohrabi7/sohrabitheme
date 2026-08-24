@@ -9,7 +9,7 @@ Theme URI:         https://sohrabi-spice.ir
 Author:            استودیو سهرابی
 Author URI:        https://sohrabi-spice.ir
 Description:       قالب اختصاصی فروشگاه اینترنتی «ادویه‌سرای سهرابی» — مینیمال، پریمیوم و متمرکز بر تبدیل. دو محیط UX جداگانه: Shopping (خانه، فروشگاه، محصول) و Transaction (سبد و پرداخت ایزوله، بدون ناوبری و تبلیغ). کاملاً راست‌چین، سازگار با WooCommerce و دارای پنل تنظیمات در پیشخوان.
-Version:           1.0.0
+Version:           1.0.1
 Requires at least: 6.2
 Tested up to:      6.7
 Requires PHP:      7.4
@@ -40,7 +40,7 @@ export const functionsPhp = `<?php
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SOHRABI_VERSION', '1.0.0' );
+define( 'SOHRABI_VERSION', '1.0.1' );
 define( 'SOHRABI_DIR', get_template_directory() );
 define( 'SOHRABI_URI', get_template_directory_uri() );
 
@@ -154,15 +154,30 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * فونت‌های فارسی: Lalezar (تیتر) + Vazirmatn (متن).
+ *
+ * اولویت با فایل‌های لوکال همراه قالب است (بدون وابستگی به اینترنت و
+ * مناسب هاست‌های ایران)؛ اگر فایل فونت در قالب نباشد، به‌صورت خودکار
+ * از Google Fonts خوانده می‌شود.
  */
 function sohrabi_fonts() {
-	$fonts_url = 'https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;500;700;800&display=swap';
+	$local_font = get_template_directory() . '/assets/fonts/vazirmatn.woff2';
 
+	if ( file_exists( $local_font ) ) {
+		wp_enqueue_style(
+			'sohrabi-fonts-local',
+			SOHRABI_URI . '/assets/css/fonts.css',
+			array(),
+			SOHRABI_VERSION
+		);
+		return;
+	}
+
+	// فال‌بک: فونت ابری.
 	wp_enqueue_style(
 		'sohrabi-fonts',
-		$fonts_url,
+		'https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;500;700;800&display=swap',
 		array(),
-		null // فونت‌ها کش می‌شوند؛ version لازم نیست.
+		null
 	);
 }
 add_action( 'wp_enqueue_scripts', 'sohrabi_fonts', 5 );
@@ -976,6 +991,24 @@ function sohrabi_cart_count() {
 		return 0;
 	}
 	return WC()->cart->get_cart_contents_count();
+}
+
+/**
+ * تبدیل عدد لاتین به فارسی (با امکان صفرِ پیرو برای شماره‌گذاری مثل ۰۱).
+ *
+ * @param int $number    عدد ورودی.
+ * @param int $min_width حداقل تعداد رقم (با ۰ فارسی پر می‌شود).
+ * @return string
+ */
+function sohrabi_persian_num( $number, $min_width = 0 ) {
+	$persian = array( '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' );
+	$str     = str_replace( range( 0, 9 ), $persian, (string) intval( $number ) );
+
+	while ( mb_strlen( $str ) < (int) $min_width ) {
+		$str = '۰' . $str;
+	}
+
+	return $str;
 }
 
 /**

@@ -212,6 +212,9 @@ $advantages = array(
 
 $shop_url = sohrabi_shop_url();
 
+/* تعداد محصولات منتشرشده — بخش‌های محصولی فقط وقتی محصول هست نمایش داده می‌شوند. */
+$product_count = sohrabi_wc_active() ? (int) wp_count_posts( 'product' )->publish : 0;
+
 /* ── تیتر با کلمهٔ تأکیدی ── */
 ob_start();
 if ( $hero_accent && false !== strpos( $hero_title, $hero_accent ) ) {
@@ -251,13 +254,30 @@ $hero_title_html = ob_get_clean();
 
 				<div class="hero__media reveal is-visible">
 					<div class="hero__media-frame">
-						<?php if ( $hero_image ) : ?>
-							<?php echo wp_get_attachment_image( $hero_image, 'large', false, array( 'fetchpriority' => 'high', 'class' => 'hero__img' ) ); ?>
-						<?php else : ?>
-							<div class="hero__fallback" aria-hidden="true">
-								<?php sohrabi_icon( 'mortar' ); ?>
-							</div>
-						<?php endif; ?>
+						<?php
+						if ( $hero_image ) :
+							echo wp_get_attachment_image( $hero_image, 'large', false, array( 'fetchpriority' => 'high', 'class' => 'hero__img' ) );
+						else :
+							// تصویر پیش‌فرض همراه قالب — اگر تصویر دلخواه انتخاب نشده باشد.
+							$sohrabi_default_hero = '';
+							foreach ( array( 'hero-default.png', 'hero-default.jpg' ) as $sohrabi_hero_file ) {
+								if ( file_exists( get_template_directory() . '/assets/images/' . $sohrabi_hero_file ) ) {
+									$sohrabi_default_hero = get_template_directory_uri() . '/assets/images/' . $sohrabi_hero_file;
+									break;
+								}
+							}
+
+							if ( $sohrabi_default_hero ) :
+								?>
+								<img class="hero__img" src="<?php echo esc_url( $sohrabi_default_hero ); ?>" alt="<?php esc_attr_e( 'ادویه‌های تازهٔ سهرابی', 'sohrabi' ); ?>" width="1024" height="1100" fetchpriority="high">
+							<?php else : ?>
+								<div class="hero__fallback" aria-hidden="true">
+									<?php sohrabi_icon( 'mortar' ); ?>
+								</div>
+								<?php
+							endif;
+						endif;
+						?>
 					</div>
 
 					<div class="hero__card" aria-hidden="true">
@@ -332,7 +352,7 @@ $hero_title_html = ob_get_clean();
 							</span>
 							<span class="cat-card__body">
 								<span class="cat-card__name"><?php echo esc_html( $cat->name ); ?></span>
-								<span class="cat-card__count"><?php echo esc_html( $cat->count ); ?> <?php esc_html_e( 'قلم', 'sohrabi' ); ?></span>
+								<span class="cat-card__count"><?php echo esc_html( sohrabi_persian_num( $cat->count ) ); ?> <?php esc_html_e( 'قلم', 'sohrabi' ); ?></span>
 							</span>
 						</a>
 					<?php endforeach; ?>
@@ -346,7 +366,7 @@ $hero_title_html = ob_get_clean();
 		</div>
 	</section>
 
-	<?php if ( sohrabi_wc_active() ) : ?>
+	<?php if ( $product_count > 0 ) : ?>
 
 		<!-- ═══ ۴. دست‌چین سهرابی ═══ -->
 		<section class="front-section front-featured" aria-labelledby="front-featured-title">
@@ -363,12 +383,15 @@ $hero_title_html = ob_get_clean();
 
 				<div class="reveal">
 					<?php
-					// اولویت با محصولات «ویژه»؛ اگر نبود، تازه‌ترین محصولات.
-					$featured_products = do_shortcode( '[products limit="8" columns="4" visibility="featured"]' );
-					if ( '' === trim( $featured_products ) ) {
-						$featured_products = do_shortcode( '[products limit="8" columns="4" orderby="date"]' );
+					// شورت‌کد [products] حتی با صفر محصول هم پوستهٔ خالی برمی‌گرداند؛
+					// پس اول بررسی می‌کنیم محصول «ویژه» واقعاً وجود دارد یا نه.
+					$featured_ids = function_exists( 'wc_get_featured_product_ids' ) ? wc_get_featured_product_ids() : array();
+
+					if ( ! empty( $featured_ids ) ) {
+						echo do_shortcode( '[products limit="8" columns="4" visibility="featured"]' ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی استاندارد ووکامرس.
+					} else {
+						echo do_shortcode( '[products limit="8" columns="4" orderby="date"]' ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی استاندارد ووکامرس.
 					}
-					echo $featured_products; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی استاندارد ووکامرس.
 					?>
 				</div>
 			</div>
@@ -391,9 +414,8 @@ $hero_title_html = ob_get_clean();
 
 				<div class="advantages reveal">
 					<?php foreach ( $advantages as $i => $adv ) : ?>
-						<div class="advantage">
-							<span class="advantage__num" aria-hidden="true"><?php echo esc_html( str_pad( (string) ( $i + 1 ), 2, '۰', STR_PAD_LEFT ) ); ?></span>
-							<div>
+					<div class="advantage">
+						<span class="advantage__num" aria-hidden="true"><?php echo esc_html( sohrabi_persian_num( $i + 1, 2 ) ); ?></span>							<div>
 								<p class="advantage__title"><?php echo esc_html( $adv['title'] ); ?></p>
 								<p class="advantage__desc"><?php echo esc_html( $adv['desc'] ); ?></p>
 							</div>
@@ -404,7 +426,7 @@ $hero_title_html = ob_get_clean();
 		</div>
 	</section>
 
-	<?php if ( sohrabi_wc_active() ) : ?>
+	<?php if ( $product_count > 0 ) : ?>
 
 		<!-- ═══ ۶. پرفروش‌ترین‌ها ═══ -->
 		<section class="front-section front-bestsellers" aria-labelledby="front-bestsellers-title">
@@ -418,11 +440,10 @@ $hero_title_html = ob_get_clean();
 
 				<div class="reveal">
 					<?php
-					$bestsellers = do_shortcode( '[products limit="4" columns="4" best_selling="true"]' );
-					if ( '' === trim( $bestsellers ) ) {
-						$bestsellers = do_shortcode( '[products limit="4" columns="4" orderby="rating"]' );
-					}
-					echo $bestsellers; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی استاندارد ووکامرس.
+					// پرفروش‌ها بر اساس متای total_sales مرتب می‌شوند؛ در فروشگاه تازه‌تأسیس
+					// (بدون فروش ثبت‌شده) همان محصولات موجود را نمایش می‌دهد — پس نیازی به
+					// فال‌بک نیست؛ فقط وجود محصول با $product_count تضمین شده است.
+					echo do_shortcode( '[products limit="4" columns="4" best_selling="true"]' ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی استاندارد ووکامرس.
 					?>
 				</div>
 			</div>

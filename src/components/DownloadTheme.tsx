@@ -1,6 +1,6 @@
 import { useState } from "react";
 import JSZip from "jszip";
-import { THEME_FILES, THEME_FOLDER, ZIP_FILENAME } from "../lib/theme";
+import { THEME_FILES, THEME_FOLDER, ZIP_FILENAME, BINARY_ASSETS } from "../lib/theme";
 import { IconDownload, IconCheck } from "./icons";
 import { useToast } from "../lib/store";
 
@@ -18,6 +18,20 @@ export function DownloadThemeButton({ variant = "ghost", full = false }: { varia
       const root = zip.folder(THEME_FOLDER);
       if (!root) throw new Error("zip");
       THEME_FILES.forEach((f) => root.file(f.path, f.content));
+
+      // دارایی‌های باینری (فونت‌های لوکال + تصویر Hero) — در صورت دسترس‌بودن.
+      let binaries = 0;
+      for (const asset of BINARY_ASSETS) {
+        try {
+          const res = await fetch(asset.url);
+          if (res.ok) {
+            root.file(asset.path, await res.arrayBuffer());
+            binaries += 1;
+          }
+        } catch {
+          /* این فایل حذف می‌شود؛ قالب فال‌بک خودش را دارد. */
+        }
+      }
 
       const blob = await zip.generateAsync({
         type: "blob",
@@ -38,7 +52,10 @@ export function DownloadThemeButton({ variant = "ghost", full = false }: { varia
       toast.push({
         kind: "success",
         title: "قالب وردپرس آماده شد",
-        desc: `${THEME_FILES.length} فایل — شامل functions، inc، قالب‌ها، Design System و پنل تنظیمات`,
+        desc:
+          `${THEME_FILES.length} فایل متنی` +
+          (binaries > 0 ? ` + ${binaries} دارایی (فونت لوکال و تصویر Hero) — ` : " — ") +
+          "شامل functions، inc، قالب‌ها، Design System و پنل تنظیمات",
       });
       window.setTimeout(() => setState("idle"), 2400);
     } catch {

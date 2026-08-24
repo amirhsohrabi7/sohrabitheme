@@ -1035,6 +1035,32 @@ ul.products li.product .added_to_cart {
 }
 `;
 
+export const fontsCss = `/* ==========================================================================
+   فونت‌های لوکال — همراه قالب (بدون وابستگی به سرویس خارجی)
+   فقط وقتی assets/fonts/vazirmatn.woff2 موجود باشد enqueue می‌شود؛
+   در غیر این صورت قالب به‌صورت خودکار به Google Fonts برمی‌گردد.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../fonts/vazirmatn.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  /* فقط نویسه‌های عربی/فارسی — لاتین به فونت سیستم سپرده می‌شود. */
+  unicode-range: U+0600-06FF, U+200C-200F, U+200E-200F, U+25CC, U+06F0-06F9, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: 'Lalezar';
+  src: url('../fonts/lalezar.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+200C-200F, U+06F0-06F9, U+FB50-FDFF, U+FE70-FEFF, U+0030-0039;
+}
+`;
+
 export const themeJs = `/**
  * ادویه‌سرای سهرابی — JS حداقلی و پیش‌رونده
  * بدون jQuery. فقط آنچه UX لازم دارد:
