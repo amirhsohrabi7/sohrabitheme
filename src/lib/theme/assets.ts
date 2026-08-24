@@ -1048,7 +1048,7 @@ export const fontsCss = `/* ====================================================
   font-style: normal;
   font-display: swap;
   /* فقط نویسه‌های عربی/فارسی — لاتین به فونت سیستم سپرده می‌شود. */
-  unicode-range: U+0600-06FF, U+200C-200F, U+200E-200F, U+25CC, U+06F0-06F9, U+FB50-FDFF, U+FE70-FEFF;
+  unicode-range: U+0600-06FF, U+200C-200F, U+25CC, U+06F0-06F9, U+FB50-U+FDFF, U+FE70-U+FEFF;
 }
 
 @font-face {
@@ -1057,7 +1057,7 @@ export const fontsCss = `/* ====================================================
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0600-06FF, U+200C-200F, U+06F0-06F9, U+FB50-FDFF, U+FE70-FEFF, U+0030-0039;
+  unicode-range: U+0600-06FF, U+200C-200F, U+06F0-06F9, U+FB50-U+FDFF, U+FE70-U+FEFF, U+0030-0039;
 }
 `;
 

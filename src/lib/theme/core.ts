@@ -9,7 +9,7 @@ Theme URI:         https://sohrabi-spice.ir
 Author:            استودیو سهرابی
 Author URI:        https://sohrabi-spice.ir
 Description:       قالب اختصاصی فروشگاه اینترنتی «ادویه‌سرای سهرابی» — مینیمال، پریمیوم و متمرکز بر تبدیل. دو محیط UX جداگانه: Shopping (خانه، فروشگاه، محصول) و Transaction (سبد و پرداخت ایزوله، بدون ناوبری و تبلیغ). کاملاً راست‌چین، سازگار با WooCommerce و دارای پنل تنظیمات در پیشخوان.
-Version:           1.0.1
+Version:           1.0.2
 Requires at least: 6.2
 Tested up to:      6.7
 Requires PHP:      7.4
@@ -40,7 +40,7 @@ export const functionsPhp = `<?php
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SOHRABI_VERSION', '1.0.1' );
+define( 'SOHRABI_VERSION', '1.0.2' );
 define( 'SOHRABI_DIR', get_template_directory() );
 define( 'SOHRABI_URI', get_template_directory_uri() );
 
@@ -186,10 +186,10 @@ add_action( 'wp_enqueue_scripts', 'sohrabi_fonts', 5 );
  * استایل و اسکریپت تم.
  */
 function sohrabi_assets() {
-	// استایل اصلی (Design System کامل).
+	// استایل اصلی (Design System کامل) — ذاتاً RTL-first است؛
+	// هیچ نسخهٔ -rtl جداگانه‌ای لازم ندارد.
 	wp_enqueue_style( 'sohrabi-style', get_stylesheet_uri(), array(), SOHRABI_VERSION );
 	wp_enqueue_style( 'sohrabi-theme', SOHRABI_URI . '/assets/css/theme.css', array( 'sohrabi-style' ), SOHRABI_VERSION );
-	wp_style_add_data( 'sohrabi-theme', 'rtl', 'replace' );
 
 	// استایل پویا از تنظیمات پنل (customizer).
 	sohrabi_customizer_css();

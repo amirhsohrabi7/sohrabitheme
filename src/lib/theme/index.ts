@@ -153,7 +153,7 @@ export const THEME_FILES: ThemeFile[] = [
 ];
 
 export const THEME_FOLDER = 'sohrabi-spice';
-export const ZIP_FILENAME = 'sohrabi-spice-v1.0.1.zip';
+export const ZIP_FILENAME = 'sohrabi-spice-v1.0.2.zip';
 
 /* ── دارایی‌های باینری که هنگام ساخت ZIP از شبکه واکشی و ضمیمه می‌شوند ──
  * اگر واکشی ناموفق باشد، قالب به‌صورت خودکار به فال‌بک خودش برمی‌گردد:
