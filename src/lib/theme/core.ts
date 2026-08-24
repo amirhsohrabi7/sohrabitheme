@@ -550,7 +550,7 @@ function sohrabi_customize_register( $wp_customize ) {
 	$wp_customize->add_setting(
 		'sohrabi_support_link_url',
 		array(
-			'default'           => '#/contact',
+			'default'           => '#',
 			'sanitize_callback' => 'esc_url_raw',
 		)
 	);
@@ -562,6 +562,240 @@ function sohrabi_customize_register( $wp_customize ) {
 			'type'    => 'url',
 		)
 	);
+
+	/* ── بخش صفحهٔ اصلی ───────────────────────────────────────────── */
+	$wp_customize->add_section(
+		'sohrabi_homepage',
+		array(
+			'title'       => esc_html__( 'صفحهٔ اصلی', 'sohrabi' ),
+			'description' => esc_html__( 'متن‌ها، تصویر Hero و بخش‌های صفحهٔ اصلی از اینجا تنظیم می‌شوند.', 'sohrabi' ),
+			'panel'       => 'sohrabi_panel',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'sohrabi_hero_eyebrow',
+		array(
+			'default'           => esc_html__( 'از ۱۳۴۲ · آسیابِ هفتگی', 'sohrabi' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'sohrabi_hero_eyebrow',
+		array(
+			'label'   => esc_html__( 'تیتر کوچک بالای Hero', 'sohrabi' ),
+			'section' => 'sohrabi_homepage',
+			'type'    => 'text',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'sohrabi_hero_title',
+		array(
+			'default'           => esc_html__( 'طعمِ راستهٔ عطارها، تازه تا خانهٔ شما', 'sohrabi' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'sohrabi_hero_title',
+		array(
+			'label'   => esc_html__( 'تیتر اصلی Hero', 'sohrabi' ),
+			'section' => 'sohrabi_homepage',
+			'type'    => 'text',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'sohrabi_hero_accent',
+		array(
+			'default'           => esc_html__( 'تازه', 'sohrabi' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'sohrabi_hero_accent',
+		array(
+			'label'       => esc_html__( 'کلمهٔ تأکیدی تیتر', 'sohrabi' ),
+			'description' => esc_html__( 'این کلمه در تیتر اصلی با رنگ زعفرانی هایلایت می‌شود.', 'sohrabi' ),
+			'section'     => 'sohrabi_homepage',
+			'type'        => 'text',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'sohrabi_hero_lede',
+		array(
+			'default'           => esc_html__( 'از زعفران قائن تا سماق لارستان — هر آنچه می‌فروشیم، همان هفته‌ای آسیاب می‌شود که به دست شما می‌رسد. بدون رنگ، بدون اسانس، بدون تعارف.', 'sohrabi' ),
+			'sanitize_callback' => 'sanitize_textarea_field',
+		)
+	);
+	$wp_customize->add_control(
+		'sohrabi_hero_lede',
+		array(
+			'label'   => esc_html__( 'توضیح زیر تیتر Hero', 'sohrabi' ),
+			'section' => 'sohrabi_homepage',
+			'type'    => 'textarea',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'sohrabi_hero_cta_label',
+		array(
+			'default'           => esc_html__( 'مشاهدهٔ محصولات', 'sohrabi' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'sohrabi_hero_cta_label',
+		array(
+			'label'   => esc_html__( 'متن دکمهٔ اصلی Hero', 'sohrabi' ),
+			'section' => 'sohrabi_homepage',
+			'type'    => 'text',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'sohrabi_hero_image',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'absint',
+		)
+	);
+	$wp_customize->add_control(
+		new WP_Customize_Image_Control(
+			$wp_customize,
+			'sohrabi_hero_image',
+			array(
+				'label'       => esc_html__( 'تصویر Hero', 'sohrabi' ),
+				'description' => esc_html__( 'ترجیحاً تصویر مربع یا عمودی از ادویه‌ها با پس‌زمینهٔ روشن.', 'sohrabi' ),
+				'section'     => 'sohrabi_homepage',
+			)
+		)
+	);
+
+	$wp_customize->add_setting(
+		'sohrabi_featured_title',
+		array(
+			'default'           => esc_html__( 'دست‌چینِ سهرابی', 'sohrabi' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'sohrabi_featured_title',
+		array(
+			'label'       => esc_html__( 'تیتر بخش محصولات ویژه', 'sohrabi' ),
+			'description' => esc_html__( 'محصولاتی که در ووکامرس «ویژه» علامت‌گذاری شده‌اند اینجا نمایش داده می‌شوند.', 'sohrabi' ),
+			'section'     => 'sohrabi_homepage',
+			'type'        => 'text',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'sohrabi_bestsellers_title',
+		array(
+			'default'           => esc_html__( 'پرفروش‌ترین‌های این ماه', 'sohrabi' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'sohrabi_bestsellers_title',
+		array(
+			'label'   => esc_html__( 'تیتر بخش پرفروش‌ها', 'sohrabi' ),
+			'section' => 'sohrabi_homepage',
+			'type'    => 'text',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'sohrabi_quotes_title',
+		array(
+			'default'           => esc_html__( 'مشتری‌ها چه می‌گویند؟', 'sohrabi' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'sohrabi_quotes_title',
+		array(
+			'label'       => esc_html__( 'تیتر بخش دیدگاه‌ها', 'sohrabi' ),
+			'description' => esc_html__( 'سه دیدگاه تأییدشدهٔ اخیر محصولات به‌صورت خودکار نمایش داده می‌شود.', 'sohrabi' ),
+			'section'     => 'sohrabi_homepage',
+			'type'        => 'text',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'sohrabi_story_title',
+		array(
+			'default'           => esc_html__( 'سه نسل، یک قول', 'sohrabi' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'sohrabi_story_title',
+		array(
+			'label'   => esc_html__( 'تیتر باند داستان برند', 'sohrabi' ),
+			'section' => 'sohrabi_homepage',
+			'type'    => 'text',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'sohrabi_story_text',
+		array(
+			'default'           => esc_html__( 'سال ۱۳۴۲، حاج‌اسماعیل سهرابی در راستهٔ عطارهای بازار بزرگ تهران یک دکهِ دو متری اجاره کرد و رویش نوشت: «ادویهٔ تازه، وگرنه مفت نمی‌ارزد.» همان جمله هنوز قانون اول مغازه است. حالا همان دکه آنلاین شده؛ هر هفته فقط به‌اندازهٔ فروش آسیاب می‌کنیم و تاریخ آسیاب را روی بسته می‌زنیم.', 'sohrabi' ),
+			'sanitize_callback' => 'sanitize_textarea_field',
+		)
+	);
+	$wp_customize->add_control(
+		'sohrabi_story_text',
+		array(
+			'label'   => esc_html__( 'متن داستان برند', 'sohrabi' ),
+			'section' => 'sohrabi_homepage',
+			'type'    => 'textarea',
+		)
+	);
+
+	$sohrabi_adv_defaults = array(
+		1 => array( __( 'تازه یا هیچ', 'sohrabi' ), __( 'ادویه‌ای که تاریخ آسیابش بیشتر از یک هفته باشد، وارد قفسه نمی‌شود.', 'sohrabi' ) ),
+		2 => array( __( 'خلوصِ اثبات‌شده', 'sohrabi' ), __( 'نتیجهٔ آزمایش هر محموله منتشر می‌شود؛ بدون رنگ، بدون آرد، بدون اسانس.', 'sohrabi' ) ),
+		3 => array( __( 'قولِ ساده', 'sohrabi' ), __( 'راضی نبودید، تا ۷ روز پس می‌گیریم. بدون فرم و بدون سؤال.', 'sohrabi' ) ),
+	);
+
+	foreach ( $sohrabi_adv_defaults as $num => $defaults ) {
+		$wp_customize->add_setting(
+			'sohrabi_adv_' . $num . '_title',
+			array(
+				'default'           => $defaults[0],
+				'sanitize_callback' => 'sanitize_text_field',
+			)
+		);
+		$wp_customize->add_control(
+			'sohrabi_adv_' . $num . '_title',
+			array(
+				/* translators: %d: شمارهٔ مزیت */
+				'label'   => sprintf( esc_html__( 'مزیت %d — عنوان', 'sohrabi' ), $num ),
+				'section' => 'sohrabi_homepage',
+				'type'    => 'text',
+			)
+		);
+
+		$wp_customize->add_setting(
+			'sohrabi_adv_' . $num . '_desc',
+			array(
+				'default'           => $defaults[1],
+				'sanitize_callback' => 'sanitize_textarea_field',
+			)
+		);
+		$wp_customize->add_control(
+			'sohrabi_adv_' . $num . '_desc',
+			array(
+				/* translators: %d: شمارهٔ مزیت */
+				'label'   => sprintf( esc_html__( 'مزیت %d — توضیح', 'sohrabi' ), $num ),
+				'section' => 'sohrabi_homepage',
+				'type'    => 'textarea',
+			)
+		);
+	}
 
 	/* ── بخش پانوشت ───────────────────────────────────────────────── */
 	$wp_customize->add_section(
@@ -760,5 +994,20 @@ function sohrabi_footer_menu_fallback() {
 		esc_html__( 'فروشگاه', 'sohrabi' )
 	);
 	echo '</ul>';
+}
+
+/**
+ * خواندن یک تنظیم از پنل سفارشی‌سازی همراه با مقدار پیش‌فرض.
+ *
+ * @param string $key     نام تنظیم بدون پیشوند (مثلاً hero_title).
+ * @param string $default مقدار پیش‌فرض.
+ * @return string
+ */
+function sohrabi_get_opt( $key, $default = '' ) {
+	$value = get_theme_mod( 'sohrabi_' . $key, $default );
+	if ( '' === $value || false === $value ) {
+		return $default;
+	}
+	return $value;
 }
 `;

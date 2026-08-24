@@ -17,6 +17,7 @@ import {
   footerPhp,
   indexPhp,
   notFoundPhp,
+  frontPagePhp,
   archiveProductPhp,
   singleProductPhp,
   siteHeaderPart,
@@ -112,6 +113,7 @@ export const THEME_FILES: ThemeFile[] = [
   { path: 'footer.php', content: footerPhp },
   { path: 'index.php', content: indexPhp },
   { path: '404.php', content: notFoundPhp },
+  { path: 'front-page.php', content: frontPagePhp },
 
   // ماژول‌ها
   { path: 'inc/theme-setup.php', content: themeSetupPhp },

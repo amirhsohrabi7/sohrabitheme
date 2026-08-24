@@ -666,6 +666,362 @@ body.sohrabi-transaction .site-main { padding-block: var(--sp-7); }
 }
 
 /* ==========================================================================
+   صفحهٔ اصلی — دقیقاً مطابق ساختار وب‌اپلیکیشن
+   ========================================================================== */
+
+/* ── ۱. Hero نامتقارن ──────────────────────────────────────────────── */
+.front-hero { position: relative; overflow: hidden; }
+.front-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(640px 420px at 88% 8%, rgb(217 150 43 / 0.16), transparent 70%),
+    radial-gradient(520px 520px at 6% 92%, rgb(47 82 64 / 0.09), transparent 70%);
+  pointer-events: none;
+}
+.front-hero__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: var(--sp-7);
+  align-items: center;
+  padding-block: var(--sp-8) var(--sp-7);
+}
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-pine);
+}
+.hero__eyebrow::before { content: ""; width: 28px; height: 3px; border-radius: var(--radius-pill); background: var(--color-saffron); }
+.hero__title {
+  margin-top: var(--sp-4);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 5vw, 3.9rem);
+  line-height: 1.32;
+  color: var(--color-ink);
+}
+.hero__accent {
+  color: var(--color-saffron);
+  background: linear-gradient(transparent 72%, rgb(217 150 43 / 0.28) 0);
+  border-radius: 4px;
+  padding-inline: 0.12em;
+}
+.hero__lede {
+  margin-top: var(--sp-4);
+  max-width: 520px;
+  color: var(--color-ink-soft);
+  font-size: 1.02rem;
+  line-height: 2.1;
+}
+.hero__cta { margin-top: var(--sp-6); display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.hero__meta { margin-top: var(--sp-5); display: flex; align-items: center; gap: var(--sp-2); color: var(--color-ink-soft); font-size: 0.82rem; }
+.hero__meta .stars { color: var(--color-saffron); letter-spacing: 2px; }
+
+.hero__media { position: relative; }
+.hero__media-frame {
+  aspect-ratio: 4 / 4.3;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--color-line-soft);
+  background: var(--color-sand);
+  box-shadow: var(--shadow-md);
+}
+.hero__media-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero__fallback {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--color-pine);
+  background: linear-gradient(160deg, var(--color-sand), var(--color-cream));
+}
+.hero__fallback .icon { width: 96px; height: 96px; opacity: 0.45; }
+
+.hero__card {
+  position: absolute;
+  bottom: var(--sp-5);
+  inset-inline-start: calc(-1 * var(--sp-5));
+  min-width: 220px;
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--color-cream);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.hero__card small { display: block; font-size: 0.72rem; font-weight: 700; color: var(--color-saffron); }
+.hero__card strong { display: block; margin-top: 2px; font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; color: var(--color-ink); }
+.hero__card p { margin: 2px 0 0; font-size: 0.78rem; color: var(--color-ink-soft); }
+.hero__stamp {
+  position: absolute;
+  top: var(--sp-5);
+  inset-inline-end: calc(-1 * var(--sp-3));
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border: 2px dashed var(--color-saffron);
+  border-radius: 50%;
+  background: rgb(255 253 246 / 0.92);
+  color: var(--color-saffron);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  transform: rotate(-8deg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── ۲. نوار متحرک ادویه‌ها ────────────────────────────────────────── */
+.spice-marquee {
+  overflow: hidden;
+  padding-block: var(--sp-3);
+  background: var(--color-pine);
+  color: var(--color-cream);
+}
+.spice-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: sohrabi-marquee 32s linear infinite;
+}
+.spice-marquee:hover .spice-marquee__track { animation-play-state: paused; }
+.spice-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-7);
+  padding-inline-end: var(--sp-7);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  opacity: 0.92;
+}
+.spice-marquee__item::after { content: "✦"; color: var(--color-saffron); font-size: 0.72em; }
+@keyframes sohrabi-marquee { to { transform: translateX(50%); } }
+
+/* ── سرفصل بخش‌ها ──────────────────────────────────────────────────── */
+.front-section { padding-block: var(--sp-8); }
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+.section-head__kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-saffron);
+}
+.section-head__kicker::before { content: ""; width: 24px; height: 3px; border-radius: var(--radius-pill); background: currentColor; }
+.section-head__title { margin-top: var(--sp-2); font-family: var(--font-display); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.1rem); color: var(--color-ink); }
+.section-head__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  white-space: nowrap;
+  color: var(--color-pine);
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: color var(--dur) var(--ease);
+}
+.section-head__link:hover { color: var(--color-saffron); }
+
+/* ── ۳. دسته‌بندی‌ها ───────────────────────────────────────────────── */
+.cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-5); }
+.cat-card {
+  display: block;
+  background: var(--color-cream);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  text-decoration: none;
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.cat-card:hover { transform: translateY(-4px); border-color: var(--color-saffron); box-shadow: var(--shadow-md); }
+.cat-card__media { display: block; aspect-ratio: 1; overflow: hidden; background: var(--color-sand); }
+.cat-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease); }
+.cat-card:hover .cat-card__media img { transform: scale(1.05); }
+.cat-card__fallback { display: grid; place-items: center; height: 100%; font-family: var(--font-display); font-size: 3rem; color: var(--color-pine); opacity: 0.3; }
+.cat-card__body { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); }
+.cat-card__name { font-weight: 700; font-size: 0.95rem; color: var(--color-ink); }
+.cat-card__count { font-size: 0.72rem; color: var(--color-ink-soft); background: var(--color-sand); border-radius: var(--radius-pill); padding: 2px 10px; white-space: nowrap; }
+
+/* ── ۴ و ۶. حلقهٔ محصولات ووکامرس (شورت‌کد و آرشیو) ────────────────── */
+ul.products {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+ul.products.columns-2 { grid-template-columns: repeat(2, 1fr); }
+ul.products.columns-3 { grid-template-columns: repeat(3, 1fr); }
+ul.products li.product {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-cream);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+ul.products li.product:hover { transform: translateY(-3px); border-color: var(--color-ink-faint); box-shadow: var(--shadow-sm); }
+ul.products li.product img { aspect-ratio: 1; width: 100%; object-fit: cover; }
+ul.products li.product .onsale {
+  position: absolute;
+  top: var(--sp-3);
+  inset-inline-start: var(--sp-3);
+  z-index: 2;
+  background: var(--color-paprika);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+}
+ul.products .woocommerce-loop-product__title {
+  padding: var(--sp-3) var(--sp-4) 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+ul.products .woocommerce-loop-product__title a { color: inherit; text-decoration: none; }
+ul.products .woocommerce-loop-product__title a:hover { color: var(--color-pine); }
+ul.products li.product .star-rating { margin: var(--sp-1) var(--sp-4) 0; font-size: 0.78rem; color: var(--color-saffron); }
+ul.products li.product .price { display: block; padding: var(--sp-1) var(--sp-4); color: var(--color-pine); font-weight: 800; }
+ul.products li.product .price del { color: var(--color-ink-faint); font-weight: 400; font-size: 0.85em; }
+ul.products li.product .price ins { text-decoration: none; }
+ul.products li.product .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto var(--sp-4) var(--sp-4);
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--color-pine);
+  color: var(--color-cream);
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: background var(--dur) var(--ease);
+}
+ul.products li.product .button:hover { background: var(--color-pine-deep); color: var(--color-cream); }
+ul.products li.product .added_to_cart {
+  display: block;
+  margin: 0 var(--sp-4) var(--sp-4);
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--color-moss);
+  text-decoration: none;
+}
+.woocommerce .woocommerce-notices-wrapper:empty { display: none; }
+
+/* ── ۵. باند داستان برند ───────────────────────────────────────────── */
+.front-story { position: relative; overflow: hidden; background: var(--color-pine); color: var(--color-cream); }
+.front-story::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(520px 320px at 92% 0%, rgb(217 150 43 / 0.14), transparent 70%);
+  pointer-events: none;
+}
+.front-story__grid { position: relative; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: var(--sp-8); padding-block: var(--sp-8); }
+.front-story .section-head__kicker { color: var(--color-saffron); }
+.front-story__title { margin-top: var(--sp-2); font-family: var(--font-display); font-weight: 400; font-size: clamp(1.8rem, 3.4vw, 2.5rem); color: var(--color-cream); }
+.front-story__text { margin-top: var(--sp-4); max-width: 540px; color: rgb(246 241 230 / 0.82); line-height: 2.15; }
+.front-story__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+  color: var(--color-saffron);
+  font-weight: 700;
+  text-decoration: none;
+}
+.front-story__link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.advantages { align-self: center; display: flex; flex-direction: column; }
+.advantage { display: flex; gap: var(--sp-4); padding-block: var(--sp-4); border-top: 1px solid rgb(246 241 230 / 0.16); }
+.advantage:last-child { border-bottom: 1px solid rgb(246 241 230 / 0.16); }
+.advantage__num { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.5; color: var(--color-saffron); }
+.advantage__title { margin: 0; font-weight: 800; }
+.advantage__desc { margin: var(--sp-1) 0 0; font-size: 0.86rem; line-height: 1.95; color: rgb(246 241 230 / 0.72); }
+
+/* ── ۷. حرف مردم ───────────────────────────────────────────────────── */
+.quotes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-5); }
+.quote-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-5) var(--sp-5);
+  margin: 0;
+  background: var(--color-cream);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+}
+.quote-card::before {
+  content: "«";
+  position: absolute;
+  top: var(--sp-1);
+  inset-inline-start: var(--sp-4);
+  font-family: var(--font-display);
+  font-size: 3.2rem;
+  line-height: 1;
+  color: var(--color-saffron);
+  opacity: 0.45;
+}
+.quote-card__stars { margin: 0; color: var(--color-saffron); letter-spacing: 3px; font-size: 0.85rem; }
+.quote-card__stars-off { color: var(--color-line); }
+.quote-card__text { margin: 0; color: var(--color-ink-soft); font-size: 0.92rem; line-height: 2; }
+.quote-card__foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--color-line-soft);
+}
+.quote-card__author { font-weight: 800; font-size: 0.85rem; color: var(--color-ink); }
+.quote-card__product a { font-size: 0.75rem; color: var(--color-pine); text-decoration: none; }
+.quote-card__product a:hover { color: var(--color-saffron); }
+.quotes-empty { margin: 0; text-align: center; color: var(--color-ink-soft); padding-block: var(--sp-7); }
+
+/* ── ظاهرشدن با اسکرول ─────────────────────────────────────────────── */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* ── ریسپانسیو صفحهٔ اصلی ──────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .cat-grid { grid-template-columns: repeat(3, 1fr); }
+  ul.products, ul.products.columns-4 { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 900px) {
+  .front-hero__grid, .front-story__grid { grid-template-columns: 1fr; }
+  .front-hero__grid { padding-block: var(--sp-7) var(--sp-6); }
+  .hero__media { max-width: 520px; }
+  .hero__card { inset-inline-start: var(--sp-4); }
+  .hero__stamp { inset-inline-end: var(--sp-3); width: 96px; height: 96px; font-size: 0.85rem; }
+  .quotes-grid { grid-template-columns: 1fr; }
+  .section-head { flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
+}
+@media (max-width: 720px) {
+  .cat-grid { grid-template-columns: repeat(2, 1fr); gap: var(--sp-3); }
+  ul.products, ul.products.columns-4, ul.products.columns-3 { grid-template-columns: repeat(2, 1fr); gap: var(--sp-3); }
+  .front-section { padding-block: var(--sp-7); }
+}
+
+/* ==========================================================================
    حرکت — احترام به prefers-reduced-motion
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
@@ -674,6 +1030,8 @@ body.sohrabi-transaction .site-main { padding-block: var(--sp-7); }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .reveal { opacity: 1; transform: none; }
+  .spice-marquee__track { animation: none; }
 }
 `;
 
@@ -722,6 +1080,32 @@ export const themeJs = `/**
       var open = mobileMenu.toggleAttribute("hidden") === false;
       menuToggle.setAttribute("aria-expanded", String(open));
     });
+  }
+
+  /* 4. ظاهرشدن بخش‌ها با اسکرول (صفحهٔ اصلی) */
+  var revealEls = document.querySelectorAll(".reveal");
+  if (revealEls.length) {
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if ("IntersectionObserver" in window && !reduced) {
+      var io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+      );
+      revealEls.forEach(function (el) {
+        io.observe(el);
+      });
+    } else {
+      revealEls.forEach(function (el) {
+        el.classList.add("is-visible");
+      });
+    }
   }
 })();
 `;

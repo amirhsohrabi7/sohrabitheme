@@ -163,6 +163,328 @@ get_header();
 <?php get_footer(); ?>
 `;
 
+export const frontPagePhp = `<?php
+/**
+ * صفحهٔ اصلی — Brand → Discovery → Trust → Products → Conversion
+ *
+ * ساختار دقیقاً مطابق وب‌اپلیکیشن:
+ *  1. Hero نامتقارن (تیتر بزرگ + رسانه با کارت شناور)
+ *  2. نوار متحرک نام ادویه‌ها
+ *  3. دسته‌بندی‌های اصلی
+ *  4. دست‌چین سهرابی (شورت‌کد محصولات ویژه)
+ *  5. باند داستان برند + مزیت‌های شماره‌دار
+ *  6. پرفروش‌ترین‌ها (شورت‌کد پرفروش)
+ *  7. حرف مردم (آخرین دیدگاه‌های تأییدشدهٔ محصولات)
+ *
+ * @package Sohrabi
+ */
+
+get_header();
+
+/* ── داده‌های قابل‌تنظیم از پنل (نمایش ← سفارشی‌سازی ← صفحهٔ اصلی) ── */
+$hero_eyebrow = sohrabi_get_opt( 'hero_eyebrow', __( 'از ۱۳۴۲ · آسیابِ هفتگی', 'sohrabi' ) );
+$hero_title   = sohrabi_get_opt( 'hero_title', __( 'طعمِ راستهٔ عطارها، تازه تا خانهٔ شما', 'sohrabi' ) );
+$hero_accent  = sohrabi_get_opt( 'hero_accent', __( 'تازه', 'sohrabi' ) );
+$hero_lede    = sohrabi_get_opt( 'hero_lede', __( 'از زعفران قائن تا سماق لارستان — هر آنچه می‌فروشیم، همان هفته‌ای آسیاب می‌شود که به دست شما می‌رسد. بدون رنگ، بدون اسانس، بدون تعارف.', 'sohrabi' ) );
+$hero_cta     = sohrabi_get_opt( 'hero_cta_label', __( 'مشاهدهٔ محصولات', 'sohrabi' ) );
+$hero_image   = absint( get_theme_mod( 'sohrabi_hero_image' ) );
+
+$featured_title     = sohrabi_get_opt( 'featured_title', __( 'دست‌چینِ سهرابی', 'sohrabi' ) );
+$bestsellers_title  = sohrabi_get_opt( 'bestsellers_title', __( 'پرفروش‌ترین‌های این ماه', 'sohrabi' ) );
+$quotes_title       = sohrabi_get_opt( 'quotes_title', __( 'مشتری‌ها چه می‌گویند؟', 'sohrabi' ) );
+$story_title        = sohrabi_get_opt( 'story_title', __( 'سه نسل، یک قول', 'sohrabi' ) );
+$story_text         = sohrabi_get_opt( 'story_text', __( 'سال ۱۳۴۲، حاج‌اسماعیل سهرابی در راستهٔ عطارهای بازار بزرگ تهران یک دکهِ دو متری اجاره کرد و رویش نوشت: «ادویهٔ تازه، وگرنه مفت نمی‌ارزد.» همان جمله هنوز قانون اول مغازه است. حالا همان دکه آنلاین شده؛ هر هفته فقط به‌اندازهٔ فروش آسیاب می‌کنیم و تاریخ آسیاب را روی بسته می‌زنیم.', 'sohrabi' ) );
+
+$advantages = array(
+	array(
+		'title' => sohrabi_get_opt( 'adv_1_title', __( 'تازه یا هیچ', 'sohrabi' ) ),
+		'desc'  => sohrabi_get_opt( 'adv_1_desc', __( 'ادویه‌ای که تاریخ آسیابش بیشتر از یک هفته باشد، وارد قفسه نمی‌شود.', 'sohrabi' ) ),
+	),
+	array(
+		'title' => sohrabi_get_opt( 'adv_2_title', __( 'خلوصِ اثبات‌شده', 'sohrabi' ) ),
+		'desc'  => sohrabi_get_opt( 'adv_2_desc', __( 'نتیجهٔ آزمایش هر محموله منتشر می‌شود؛ بدون رنگ، بدون آرد، بدون اسانس.', 'sohrabi' ) ),
+	),
+	array(
+		'title' => sohrabi_get_opt( 'adv_3_title', __( 'قولِ ساده', 'sohrabi' ) ),
+		'desc'  => sohrabi_get_opt( 'adv_3_desc', __( 'راضی نبودید، تا ۷ روز پس می‌گیریم. بدون فرم و بدون سؤال.', 'sohrabi' ) ),
+	),
+);
+
+$shop_url = sohrabi_shop_url();
+
+/* ── تیتر با کلمهٔ تأکیدی ── */
+ob_start();
+if ( $hero_accent && false !== strpos( $hero_title, $hero_accent ) ) {
+	$parts = explode( $hero_accent, $hero_title, 2 );
+	echo esc_html( $parts[0] ) . '<span class="hero__accent">' . esc_html( $hero_accent ) . '</span>' . esc_html( $parts[1] );
+} else {
+	echo esc_html( $hero_title );
+}
+$hero_title_html = ob_get_clean();
+?>
+
+	<!-- ═══ ۱. Hero ═══ -->
+	<section class="front-hero" aria-labelledby="front-hero-title">
+		<div class="<?php echo esc_attr( sohrabi_container_class( 'shop' ) ); ?>">
+			<div class="front-hero__grid">
+				<div class="hero__copy reveal is-visible">
+					<?php if ( $hero_eyebrow ) : ?>
+						<p class="hero__eyebrow"><?php echo esc_html( $hero_eyebrow ); ?></p>
+					<?php endif; ?>
+
+					<h1 id="front-hero-title" class="hero__title"><?php echo $hero_title_html; // phpcs:ignore WordPress.Security.EscapeOutput -- اجزای آن در بالا escape شده‌اند. ?></h1>
+
+					<?php if ( $hero_lede ) : ?>
+						<p class="hero__lede"><?php echo esc_html( $hero_lede ); ?></p>
+					<?php endif; ?>
+
+					<div class="hero__cta">
+						<a class="btn btn--primary" href="<?php echo esc_url( $shop_url ); ?>"><?php echo esc_html( $hero_cta ); ?></a>
+						<a class="btn btn--ghost" href="#story"><?php esc_html_e( 'داستان ما', 'sohrabi' ); ?></a>
+					</div>
+
+					<p class="hero__meta">
+						<span class="stars" aria-hidden="true">★★★★★</span>
+						<span><?php esc_html_e( '۴٫۹ از ۵ — بیش از ۱٬۲۰۰ خرید موفق', 'sohrabi' ); ?></span>
+					</p>
+				</div>
+
+				<div class="hero__media reveal is-visible">
+					<div class="hero__media-frame">
+						<?php if ( $hero_image ) : ?>
+							<?php echo wp_get_attachment_image( $hero_image, 'large', false, array( 'fetchpriority' => 'high', 'class' => 'hero__img' ) ); ?>
+						<?php else : ?>
+							<div class="hero__fallback" aria-hidden="true">
+								<?php sohrabi_icon( 'mortar' ); ?>
+							</div>
+						<?php endif; ?>
+					</div>
+
+					<div class="hero__card" aria-hidden="true">
+						<small><?php esc_html_e( 'تازهٔ این هفته', 'sohrabi' ); ?></small>
+						<strong><?php esc_html_e( 'زعفران سرگل قائن', 'sohrabi' ); ?></strong>
+						<p><?php esc_html_e( 'آسیابِ امروز · عطر بی‌رقیب', 'sohrabi' ); ?></p>
+					</div>
+
+					<div class="hero__stamp" aria-hidden="true">
+						<span><?php esc_html_e( 'آسیابِ امروز', 'sohrabi' ); ?></span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- ═══ ۲. نوار متحرک ادویه‌ها ═══ -->
+	<div class="spice-marquee" aria-hidden="true">
+		<?php
+		$spices = array( 'زعفران', 'زردچوبه', 'سماق', 'فلفل سیاه', 'دارچین', 'هل', 'زیره', 'گلپر', 'آویشن', 'زنجبیل', 'جوز هندی', 'تخم گشنیز' );
+		$marquee_items = '';
+		foreach ( $spices as $spice ) {
+			$marquee_items .= '<span class="spice-marquee__item">' . esc_html( $spice ) . '</span>';
+		}
+		?>
+		<div class="spice-marquee__track">
+			<?php echo $marquee_items . $marquee_items; // تکرار برای حلقهٔ بی‌درز. // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		</div>
+	</div>
+
+	<!-- ═══ ۳. دسته‌بندی‌ها ═══ -->
+	<section class="front-section front-cats" aria-labelledby="front-cats-title">
+		<div class="<?php echo esc_attr( sohrabi_container_class( 'shop' ) ); ?>">
+			<div class="section-head reveal">
+				<div>
+					<p class="section-head__kicker"><?php esc_html_e( 'دسته‌بندی‌ها', 'sohrabi' ); ?></p>
+					<h2 id="front-cats-title" class="section-head__title"><?php esc_html_e( 'از قفسهٔ کدام ادویه می‌گذری؟', 'sohrabi' ); ?></h2>
+				</div>
+				<a class="section-head__link" href="<?php echo esc_url( $shop_url ); ?>">
+					<?php esc_html_e( 'همهٔ محصولات', 'sohrabi' ); ?><span aria-hidden="true">←</span>
+				</a>
+			</div>
+
+			<?php
+			$product_cats = array();
+			if ( taxonomy_exists( 'product_cat' ) ) {
+				$product_cats = get_terms(
+					array(
+						'taxonomy'   => 'product_cat',
+						'hide_empty' => true,
+						'parent'     => 0,
+						'number'     => 4,
+					)
+				);
+				if ( is_wp_error( $product_cats ) ) {
+					$product_cats = array();
+				}
+			}
+			?>
+
+			<?php if ( ! empty( $product_cats ) ) : ?>
+				<div class="cat-grid reveal">
+					<?php foreach ( $product_cats as $cat ) : ?>
+						<?php $thumb_id = absint( get_term_meta( $cat->term_id, 'thumbnail_id', true ) ); ?>
+						<a class="cat-card" href="<?php echo esc_url( get_term_link( $cat ) ); ?>">
+							<span class="cat-card__media">
+								<?php if ( $thumb_id ) : ?>
+									<?php echo wp_get_attachment_image( $thumb_id, 'woocommerce_thumbnail', false, array( 'loading' => 'lazy' ) ); ?>
+								<?php else : ?>
+									<span class="cat-card__fallback" aria-hidden="true"><?php echo esc_html( mb_substr( $cat->name, 0, 1, 'UTF-8' ) ); ?></span>
+								<?php endif; ?>
+							</span>
+							<span class="cat-card__body">
+								<span class="cat-card__name"><?php echo esc_html( $cat->name ); ?></span>
+								<span class="cat-card__count"><?php echo esc_html( $cat->count ); ?> <?php esc_html_e( 'قلم', 'sohrabi' ); ?></span>
+							</span>
+						</a>
+					<?php endforeach; ?>
+				</div>
+			<?php else : ?>
+				<div class="empty-state reveal">
+					<p class="empty-state__title"><?php esc_html_e( 'هنوز دسته‌بندی‌ای ساخته نشده', 'sohrabi' ); ?></p>
+					<p class="empty-state__desc"><?php esc_html_e( 'به‌محض افزودن محصول و دسته‌بندی در ووکامرس، اینجا پر می‌شود.', 'sohrabi' ); ?></p>
+				</div>
+			<?php endif; ?>
+		</div>
+	</section>
+
+	<?php if ( sohrabi_wc_active() ) : ?>
+
+		<!-- ═══ ۴. دست‌چین سهرابی ═══ -->
+		<section class="front-section front-featured" aria-labelledby="front-featured-title">
+			<div class="<?php echo esc_attr( sohrabi_container_class( 'shop' ) ); ?>">
+				<div class="section-head reveal">
+					<div>
+						<p class="section-head__kicker"><?php esc_html_e( 'پیشنهاد ما', 'sohrabi' ); ?></p>
+						<h2 id="front-featured-title" class="section-head__title"><?php echo esc_html( $featured_title ); ?></h2>
+					</div>
+					<a class="section-head__link" href="<?php echo esc_url( $shop_url ); ?>">
+						<?php esc_html_e( 'همهٔ محصولات', 'sohrabi' ); ?><span aria-hidden="true">←</span>
+					</a>
+				</div>
+
+				<div class="reveal">
+					<?php
+					// اولویت با محصولات «ویژه»؛ اگر نبود، تازه‌ترین محصولات.
+					$featured_products = do_shortcode( '[products limit="8" columns="4" visibility="featured"]' );
+					if ( '' === trim( $featured_products ) ) {
+						$featured_products = do_shortcode( '[products limit="8" columns="4" orderby="date"]' );
+					}
+					echo $featured_products; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی استاندارد ووکامرس.
+					?>
+				</div>
+			</div>
+		</section>
+
+	<?php endif; ?>
+
+	<!-- ═══ ۵. داستان برند + مزیت‌ها ═══ -->
+	<section id="story" class="front-story" aria-labelledby="front-story-title">
+		<div class="<?php echo esc_attr( sohrabi_container_class( 'shop' ) ); ?>">
+			<div class="front-story__grid">
+				<div class="reveal">
+					<p class="section-head__kicker"><?php esc_html_e( 'داستان ما', 'sohrabi' ); ?></p>
+					<h2 id="front-story-title" class="front-story__title"><?php echo esc_html( $story_title ); ?></h2>
+					<p class="front-story__text"><?php echo esc_html( $story_text ); ?></p>
+					<a class="front-story__link" href="<?php echo esc_url( $shop_url ); ?>">
+						<?php esc_html_e( 'آشنایی با محصولات', 'sohrabi' ); ?><span aria-hidden="true">←</span>
+					</a>
+				</div>
+
+				<div class="advantages reveal">
+					<?php foreach ( $advantages as $i => $adv ) : ?>
+						<div class="advantage">
+							<span class="advantage__num" aria-hidden="true"><?php echo esc_html( str_pad( (string) ( $i + 1 ), 2, '۰', STR_PAD_LEFT ) ); ?></span>
+							<div>
+								<p class="advantage__title"><?php echo esc_html( $adv['title'] ); ?></p>
+								<p class="advantage__desc"><?php echo esc_html( $adv['desc'] ); ?></p>
+							</div>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<?php if ( sohrabi_wc_active() ) : ?>
+
+		<!-- ═══ ۶. پرفروش‌ترین‌ها ═══ -->
+		<section class="front-section front-bestsellers" aria-labelledby="front-bestsellers-title">
+			<div class="<?php echo esc_attr( sohrabi_container_class( 'shop' ) ); ?>">
+				<div class="section-head reveal">
+					<div>
+						<p class="section-head__kicker"><?php esc_html_e( 'محبوب مردم', 'sohrabi' ); ?></p>
+						<h2 id="front-bestsellers-title" class="section-head__title"><?php echo esc_html( $bestsellers_title ); ?></h2>
+					</div>
+				</div>
+
+				<div class="reveal">
+					<?php
+					$bestsellers = do_shortcode( '[products limit="4" columns="4" best_selling="true"]' );
+					if ( '' === trim( $bestsellers ) ) {
+						$bestsellers = do_shortcode( '[products limit="4" columns="4" orderby="rating"]' );
+					}
+					echo $bestsellers; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی استاندارد ووکامرس.
+					?>
+				</div>
+			</div>
+		</section>
+
+		<!-- ═══ ۷. حرف مردم ═══ -->
+		<section class="front-section front-quotes" aria-labelledby="front-quotes-title">
+			<div class="<?php echo esc_attr( sohrabi_container_class( 'shop' ) ); ?>">
+				<div class="section-head reveal">
+					<div>
+						<p class="section-head__kicker"><?php esc_html_e( 'حرف مردم', 'sohrabi' ); ?></p>
+						<h2 id="front-quotes-title" class="section-head__title"><?php echo esc_html( $quotes_title ); ?></h2>
+					</div>
+				</div>
+
+				<?php
+				$reviews = get_comments(
+					array(
+						'type'   => 'review',
+						'status' => 'approve',
+						'number' => 3,
+					)
+				);
+				?>
+
+				<?php if ( ! empty( $reviews ) ) : ?>
+					<div class="quotes-grid reveal">
+						<?php foreach ( $reviews as $review ) : ?>
+							<?php
+							$rating      = absint( get_comment_meta( $review->comment_ID, 'rating', true ) );
+							$rating      = $rating ? min( $rating, 5 ) : 5;
+							$product_url = get_permalink( $review->comment_post_ID );
+							?>
+							<blockquote class="quote-card">
+								<?php if ( $rating ) : ?>
+									<p class="quote-card__stars" aria-label="<?php echo esc_attr( sprintf( '%d ستاره از ۵', $rating ) ); ?>" aria-hidden="true">
+										<?php echo esc_html( str_repeat( '★', $rating ) ); ?><span class="quote-card__stars-off"><?php echo esc_html( str_repeat( '★', 5 - $rating ) ); ?></span>
+									</p>
+								<?php endif; ?>
+								<p class="quote-card__text"><?php echo esc_html( wp_trim_words( $review->comment_content, 30, '…' ) ); ?></p>
+								<footer class="quote-card__foot">
+									<span class="quote-card__author"><?php echo esc_html( $review->comment_author ); ?></span>
+									<?php if ( $product_url ) : ?>
+										<span class="quote-card__product">
+											<a href="<?php echo esc_url( $product_url ); ?>"><?php echo esc_html( get_the_title( $review->comment_post_ID ) ); ?></a>
+										</span>
+									<?php endif; ?>
+								</footer>
+							</blockquote>
+						<?php endforeach; ?>
+					</div>
+				<?php else : ?>
+					<p class="quotes-empty reveal"><?php esc_html_e( 'هنوز دیدگاهی ثبت نشده — بعد از اولین خرید، حرف شما اینجا می‌نشیند.', 'sohrabi' ); ?></p>
+				<?php endif; ?>
+			</div>
+		</section>
+
+	<?php endif; ?>
+
+<?php get_footer(); ?>
+`;
+
 export const archiveProductPhp = `<?php
 /**
  * آرشیو محصول (فروشگاه / دسته / جستجو) — اسکلت تمیز.
